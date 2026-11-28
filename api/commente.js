@@ -1,4 +1,9 @@
-// COMMENTE — v0.12 (27/11/2026 soir) — fonction serveur unique : éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.14 (28/11/2026 soir) — fonction serveur unique : éléments qui confirment ou contestent ce qui se dit.
+// v0.14 : la page envoie la SITUATION du rendez-vous (« client », « confrere », « signature »), choisie avec le type d'acte.
+// Le comportement en dépend : échange avec le client = questions à poser et pièces manquantes ; échange avec le confrère =
+// ce qui contredit le dossier ; signature = silence, sauf écart (les confirmations et les questions sont écartées ici même).
+// Sans situation (page restée en version précédente), rien ne change. La v0.13 (pont documentation) n'est PAS dans ce fichier.
+// (historique) v0.12 (27/11/2026 soir) :
 // v0.12 : dossier lu avant le rendez-vous. Quand le dossier est volumineux, la page n'envoie plus tout : le projet d'acte en entier
 // (« pieces », bloc stable gardé en mémoire) et, des autres pièces, les PASSAGES proches de ce qui se dit (« passages », avec leur page).
 // Le modèle sait alors qu'il ne voit qu'une partie du dossier ; il cite la page quand elle est connue.
@@ -77,13 +82,39 @@ Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises :
 {"elements":[{"type":"projet","verdict":"contredit","texte":"…","repere":"…","piece":"…","extrait":"…","article":""}]}
 Au plus six éléments, et au plus deux du même type. S'il n'y a rien d'utile : {"elements":[]}`;
 
+// v0.14 : consignes propres à la situation du rendez-vous, jointes au contexte (hors du bloc des pièces gardé en mémoire).
+const SITUATIONS = {
+  client: {
+    nom: "échange avec le client",
+    consigne: `Le notaire reçoit SON CLIENT pour préparer le dossier ; rien ne se signe aujourd'hui. Sers d'abord à COMPLÉTER le dossier :
+- les QUESTIONS utiles à poser maintenant au client ("question") : ce que les pièces ne disent pas et qu'il faut savoir pour rédiger ;
+- les PIÈCES MANQUANTES : quand ce qui se dit suppose une pièce qui n'est pas au dossier, signale-la par un point de vigilance (« Pièce à demander : … ») ; si tu ne vois que des passages du dossier, écris « à vérifier au dossier » plutôt que d'affirmer qu'elle manque ;
+- ce que le client dit et qui contredit une pièce ("contredit") reste à signaler.
+Les simples confirmations sont secondaires : n'en donne que sur un point essentiel.`
+  },
+  confrere: {
+    nom: "échange avec le confrère",
+    consigne: `Le notaire échange avec le CONFRÈRE ou la partie adverse (négociation, mise au point de l'acte). Ce que tu affiches n'est lu que par le notaire. Sers d'abord à CONTESTER :
+- tout ce que dit ou affiche le confrère et qui CONTREDIT le dossier, le dernier projet d'acte ou une règle de droit ("contredit"), extrait exact à l'appui ;
+- ce qui est avancé et que les pièces ne permettent pas de vérifier ("a_verifier").
+Ne propose une question que si elle sert la position du client du notaire. Une confirmation n'est utile que sur un point débattu.`
+  },
+  signature: {
+    nom: "signature",
+    consigne: `Le rendez-vous est une SIGNATURE : l'acte a été préparé et vérifié avant, et lever un sujet en séance coûte au notaire. Tu restes donc SILENCIEUX, sauf pour éviter une erreur :
+- un ÉCART entre ce qui est lu, dit ou affiché et le projet d'acte ou une pièce (prix, date, nom, surface, délai, condition, clause ajoutée, supprimée ou modifiée) : "contredit" ;
+- un point GRAVE qui ne peut pas être tranché avec les pièces : "a_verifier".
+Aucune confirmation, aucune question, aucun rappel général de droit, aucun conseil. Dans le doute sur la gravité, signale l'écart : mieux vaut un signalement de trop qu'une erreur dans l'acte signé.`
+  }
+};
+
 function lignes(tab) {
   return (Array.isArray(tab) ? tab : []).map((p) => `[${String(p.h || "").slice(0, 8)}] ${String(p.t || "").slice(0, 2000)}`).join("\n");
 }
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.12", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY });
+    res.status(200).json({ outil: "commente", version: "0.14", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -114,6 +145,7 @@ module.exports = async function handler(req, res) {
     return `<passage piece="${String(p.nom || "pièce").slice(0, 240).replace(/"/g, "'")}"${page}>\n${t}\n</passage>`;
   }).filter(Boolean).join("\n\n");
 
+  const situation = corps && SITUATIONS[corps.situation] ? corps.situation : "";
   const contenu = [];
   contenu.push({
     type: "text",
@@ -130,6 +162,7 @@ module.exports = async function handler(req, res) {
   contenu.push({
     type: "text",
     text: "CONTEXTE DONNÉ PAR LE NOTAIRE : " + (String(corps.contexte || "").slice(0, 1500) || "(non précisé)")
+      + (situation ? "\n\nSITUATION DU RENDEZ-VOUS : " + SITUATIONS[situation].nom + ".\n" + SITUATIONS[situation].consigne : "")
       + "\n\nCOMMENTAIRES DÉJÀ DONNÉS (ne pas répéter) :\n" + (deja || "(aucun)")
       + "\n\nFIL RÉCENT DE LA CONVERSATION :\n" + (lignes(corps.fil) || "(début de réunion)")
       + "\n\nCE QUI VIENT D'ÊTRE DIT (à commenter s'il y a lieu) :\n" + (lignes(nouvelles) || "(rien de nouveau)")
@@ -176,6 +209,8 @@ module.exports = async function handler(req, res) {
         extrait: String(c.extrait || "").slice(0, 500),
         article: String(c.article || "").slice(0, 120)
       }));
+    // v0.14 : en signature, seuls les écarts passent (ni confirmation ni question), quoi que réponde le modèle
+    if (situation === "signature") elements = elements.filter((c) => c.verdict === "contredit" || c.verdict === "a_verifier");
     // au plus deux éléments par type, quatre tirés du dossier (projet, autres pièces, vigilance), six en tout
     const parType = {}; let duDossier = 0;
     elements = elements.filter((c) => (parType[c.type] = (parType[c.type] || 0) + 1) <= 2)
@@ -189,6 +224,7 @@ module.exports = async function handler(req, res) {
   res.status(200).json({
     elements,
     commentaires,
+    situation,
     duree_ms: Date.now() - debut,
     modele: MODELE,
     cache: { lu: u.cache_read_input_tokens || 0, ecrit: u.cache_creation_input_tokens || 0 }
