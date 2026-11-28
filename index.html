@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COMMENTE — FIDAL Notaires</title>
-<!-- COMMENTE v0.15 (28/11/2026 soir, arbitrage JFD du 27/11 : JOURNAL DES ALERTES dans le compte rendu de séance produit sur le poste — en tête, chaque alerte (ce qui contredit ce qui se dit) avec l'heure, ce qui a été dit, l'alerte, le passage de l'acte visé, la pièce et l'extrait ; rien n'est envoyé nulle part) ; v0.14 (28/11/2026 soir, arbitrages JFD des 27 et 28/11 : PRÉ-CHOIX SUR DEUX NIVEAUX — le type d'acte (vente, promesse de vente, succession, projet de donation, organisation matrimoniale, bail commercial, partage, autre), puis la situation (échange client, échange confrère, signature) ; la situation règle le comportement : avec le client, questions à poser et pièces manquantes ; face au confrère, ce qui contredit le dossier ; en signature, silence sauf écart. La v0.13 (pont documentation, à reprendre dans le sens de la base) n'est PAS dans ce fichier) ; v0.12 (27/11/2026 soir, arbitrage JFD : LE DOSSIER EST LU AVANT LE RENDEZ-VOUS — on glisse le dossier entier (sous-dossiers compris), les pièces sont lues à plusieurs de front, le temps est mesuré et affiché, un index par passages est dressé sur le poste ; dossier volumineux : le projet d'acte part en entier et, des autres pièces, seuls les passages qui se rapportent à ce qui se dit ; recherche dans le dossier) ; v0.11 (27/11/2026 soir, demande JFD sur capture : le HAUT est réduit de moitié pour laisser la place à l'interaction — silos bas, boutons plus petits avec leur nom à côté, moins de marges ; aucune fonction changée) ; v0.10 (27/11/2026, arbitrage JFD : les quatre colonnes de l'analyse sont les quatre SOURCES, c'est-à-dire les quatre silos — Dossier, MONETA, Articles, Comptabilité — et non plus quatre types d'élément ; Dossier reçoit tout ce qui vient des pièces (extrait du projet, autre pièce, point de vigilance, en étiquette), Articles reçoit les règles de droit citées de mémoire, à vérifier ; MONETA et Comptabilité restent en colonnes étroites « à brancher » tant qu'aucune base documentaire ne les alimente) ; v0.9 (26/11/2026 nuit, demande JFD : dans l'analyse, plus d'onglets — les QUATRE SOURCES en même temps, côte à côte (extrait du projet, élément du dossier, article de loi, point de vigilance), pour contester en direct sur plusieurs sources ; les éléments nés d'une même phrase se répondent d'une colonne à l'autre) ; v0.8 (26/11/2026 nuit, demande JFD sur capture : vision en silo améliorée — chaque source est une vraie colonne, de sa couleur, avec son propre réseau de neurones qui descend à l'intérieur sans croiser les voisines ; les quatre ne se rejoignent qu'en bas, sur les boutons) ; v0.7 (26/11/2026 nuit, demandes JFD : bouton « Brancher la documentation » avec animation de branchement en réseau de neurones ; colonne du dossier en couleur ; en bas, deux zones franchement distinctes — la parole sur papier à gauche, l'analyse à droite) ; v0.6 (26/11/2026 nuit, demande JFD : visuel entièrement retravaillé — scène sombre où les quatre silos alimentent en lumière le noyau des deux boutons ; volets clairs soignés : transcription en caractères d'acte, éléments en cartes avec extrait sur « papier ») ; v0.5 (26/11/2026 nuit, demande JFD : les sources en SILOS côte à côte, chacune reliée par un trait à la zone des boutons ; le vortex est retiré) ; v0.4.1 (26/11/2026 nuit : la page ne dépasse plus de la fenêtre, le champ de saisie du bas n'est plus coupé) ; v0.4 (26/11/2026 nuit, demandes JFD au PC : types de rendez-vous préchargés + « Autre » ; dossier à gauche, repliable, où les pièces se renomment et se rangent en sous-dossiers ; grande zone en deux volets : ce qui se dit à gauche, à droite les éléments qui valident ou contestent — extrait du projet, élément du dossier, article de loi, point de vigilance) ; v0.3 (26/11/2026 soir, arbitrages JFD en vocal : deux boutons ronds centrés « Audio » et « Audio + vidéo », vortex des sources au-dessus, transcription en dessous ; mode vidéo = lecture de l'écran de la visio dans le navigateur, recoupée avec ce qui se dit ; son de Teams ou de Lifesize capté avec le micro) ; v0.2 (26/11/2026 : le serveur vérifie la personne auprès de CARNET) ; v0.1 (26/11/2026) — commentaires en marge d'une réunion, à partir des pièces du dossier.
+<!-- COMMENTE v0.16 (28/11/2026 nuit, arbitrages JFD du 28/11 midi : VUE DE SÉANCE — à l'écoute, le dossier se replie, le haut se réduit et la page passe en plein écran ; au centre, le DERNIER PROJET adressé, qui suit ce qui défile à l'écran de la visio (ou, à défaut, ce qui se dit) et où tout mot changé, ajouté ou disparu est signalé ; les passages du projet Word encore annotés (commentaire, modification suivie, surlignage) changent de couleur ; de part et d'autre, une zone par source) ; v0.15 (28/11/2026 soir, arbitrage JFD du 27/11 : JOURNAL DES ALERTES dans le compte rendu de séance produit sur le poste — en tête, chaque alerte (ce qui contredit ce qui se dit) avec l'heure, ce qui a été dit, l'alerte, le passage de l'acte visé, la pièce et l'extrait ; rien n'est envoyé nulle part) ; v0.14 (28/11/2026 soir, arbitrages JFD des 27 et 28/11 : PRÉ-CHOIX SUR DEUX NIVEAUX — le type d'acte (vente, promesse de vente, succession, projet de donation, organisation matrimoniale, bail commercial, partage, autre), puis la situation (échange client, échange confrère, signature) ; la situation règle le comportement : avec le client, questions à poser et pièces manquantes ; face au confrère, ce qui contredit le dossier ; en signature, silence sauf écart. La v0.13 (pont documentation, à reprendre dans le sens de la base) n'est PAS dans ce fichier) ; v0.12 (27/11/2026 soir, arbitrage JFD : LE DOSSIER EST LU AVANT LE RENDEZ-VOUS — on glisse le dossier entier (sous-dossiers compris), les pièces sont lues à plusieurs de front, le temps est mesuré et affiché, un index par passages est dressé sur le poste ; dossier volumineux : le projet d'acte part en entier et, des autres pièces, seuls les passages qui se rapportent à ce qui se dit ; recherche dans le dossier) ; v0.11 (27/11/2026 soir, demande JFD sur capture : le HAUT est réduit de moitié pour laisser la place à l'interaction — silos bas, boutons plus petits avec leur nom à côté, moins de marges ; aucune fonction changée) ; v0.10 (27/11/2026, arbitrage JFD : les quatre colonnes de l'analyse sont les quatre SOURCES, c'est-à-dire les quatre silos — Dossier, MONETA, Articles, Comptabilité — et non plus quatre types d'élément ; Dossier reçoit tout ce qui vient des pièces (extrait du projet, autre pièce, point de vigilance, en étiquette), Articles reçoit les règles de droit citées de mémoire, à vérifier ; MONETA et Comptabilité restent en colonnes étroites « à brancher » tant qu'aucune base documentaire ne les alimente) ; v0.9 (26/11/2026 nuit, demande JFD : dans l'analyse, plus d'onglets — les QUATRE SOURCES en même temps, côte à côte (extrait du projet, élément du dossier, article de loi, point de vigilance), pour contester en direct sur plusieurs sources ; les éléments nés d'une même phrase se répondent d'une colonne à l'autre) ; v0.8 (26/11/2026 nuit, demande JFD sur capture : vision en silo améliorée — chaque source est une vraie colonne, de sa couleur, avec son propre réseau de neurones qui descend à l'intérieur sans croiser les voisines ; les quatre ne se rejoignent qu'en bas, sur les boutons) ; v0.7 (26/11/2026 nuit, demandes JFD : bouton « Brancher la documentation » avec animation de branchement en réseau de neurones ; colonne du dossier en couleur ; en bas, deux zones franchement distinctes — la parole sur papier à gauche, l'analyse à droite) ; v0.6 (26/11/2026 nuit, demande JFD : visuel entièrement retravaillé — scène sombre où les quatre silos alimentent en lumière le noyau des deux boutons ; volets clairs soignés : transcription en caractères d'acte, éléments en cartes avec extrait sur « papier ») ; v0.5 (26/11/2026 nuit, demande JFD : les sources en SILOS côte à côte, chacune reliée par un trait à la zone des boutons ; le vortex est retiré) ; v0.4.1 (26/11/2026 nuit : la page ne dépasse plus de la fenêtre, le champ de saisie du bas n'est plus coupé) ; v0.4 (26/11/2026 nuit, demandes JFD au PC : types de rendez-vous préchargés + « Autre » ; dossier à gauche, repliable, où les pièces se renomment et se rangent en sous-dossiers ; grande zone en deux volets : ce qui se dit à gauche, à droite les éléments qui valident ou contestent — extrait du projet, élément du dossier, article de loi, point de vigilance) ; v0.3 (26/11/2026 soir, arbitrages JFD en vocal : deux boutons ronds centrés « Audio » et « Audio + vidéo », vortex des sources au-dessus, transcription en dessous ; mode vidéo = lecture de l'écran de la visio dans le navigateur, recoupée avec ce qui se dit ; son de Teams ou de Lifesize capté avec le micro) ; v0.2 (26/11/2026 : le serveur vérifie la personne auprès de CARNET) ; v0.1 (26/11/2026) — commentaires en marge d'une réunion, à partir des pièces du dossier.
      Écoute : reconnaissance vocale intégrée à Chrome (arbitrage JFD du 26/11), sur le poste si Chrome le propose,
      sinon par les serveurs de Google — le voyant du haut dit toujours lequel. Le micro seul est écouté :
      suivre la visio sur haut-parleurs, pas au casque. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <!-- v0.3 : lecture du texte affiché à l'écran, sur le poste (aucune image n'est envoyée) -->
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
 <style>
@@ -524,6 +525,56 @@ body{background:#EEF1F5}
 #cherche-r .rien{font-size:12.5px;color:#8EA3BA}
 #cherche-r .fermer{display:block;margin:0 0 6px auto;border:0;background:none;color:#8EA3BA;font:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer}
 .piece .taille b{font-weight:400;color:#9FD9DE}
+
+/* ==================== v0.16 — vue de séance (plein écran) et comparateur avec le dernier projet ==================== */
+#b-seance[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#0A1727}
+#duo>#compar{display:none}
+#compar h2{background:#F3F6FA;border-bottom:1px solid #D5DDE7;padding:10px 16px 9px;font-size:17px;flex-wrap:wrap;row-gap:6px;align-items:center}
+#compar h2 small{max-width:38ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmp-choix{font:inherit;font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;max-width:26ch;border:1px solid #C5CCD6;border-radius:6px;padding:2px 4px;background:#fff;color:var(--encre)}
+#cmp-outils{margin-left:auto;display:flex;align-items:center;gap:8px;font-family:'Segoe UI',system-ui,sans-serif}
+#cmp-etat{font-size:11.5px;color:var(--doux)}
+#cmp-suivre{font:inherit;font-size:11.5px;border:1px solid #C5CCD6;border-radius:10px;padding:2px 10px;background:#fff;color:var(--encre);cursor:pointer}
+#cmp-suivre[aria-pressed="true"]{background:var(--encre);border-color:var(--encre);color:#fff}
+#cmp-suivre:focus-visible,#cmp-choix:focus-visible,.cmp-ec:focus-visible{outline:2px solid var(--canard);outline-offset:2px}
+#cmp-ecarts{display:flex;flex-direction:column;gap:3px;max-height:92px;overflow:auto;padding:6px 16px;background:#FBEFF3;border-bottom:1px solid #EBC9D4}
+#cmp-ecarts:empty{display:none}
+.cmp-ec{font:inherit;font-size:12.5px;text-align:left;border:0;background:none;padding:1px 0;color:#7A0C30;cursor:pointer}
+.cmp-ec b{font-weight:600}.cmp-ec i{font-style:normal;color:#8B5A68}
+#cmp-texte{flex:1;min-height:0;overflow:auto;padding:10px 20px 40px;background:#fff;font-family:var(--serif);font-size:15px;line-height:1.55;color:var(--encre);position:relative}
+#cmp-texte p{margin:0 0 9px;padding:1px 8px 1px 10px;border-left:3px solid transparent;overflow-wrap:anywhere}
+#cmp-texte p.page{font-family:'Segoe UI',system-ui,sans-serif;font-size:11px;color:var(--doux);letter-spacing:.4px;text-transform:uppercase;margin:14px 0 6px}
+#cmp-texte p.dit{border-left-color:#8FA3B8;background:#F1F4F8}
+#cmp-texte p.vu{border-left-color:var(--canard);background:#E8F6F7}
+#cmp-texte p.annote{background:#FFF0D6;border-left-color:var(--orange)}
+#cmp-texte p.annote.vu{background:#FFE4B5;border-left-color:var(--orange)}
+#cmp-texte p.annote::after{content:"Encore annoté : " attr(data-annot);display:block;font-family:'Segoe UI',system-ui,sans-serif;font-size:11px;font-weight:600;color:#8A4A00;margin-top:2px}
+#cmp-texte mark.ec{background:#F8D3DD;color:#7A0C30;text-decoration:underline;text-decoration-color:var(--carmin);text-decoration-thickness:2px;border-radius:2px;padding:0 1px}
+#cmp-texte .ec-e{font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;font-weight:600;background:var(--carmin);color:#fff;border-radius:9px;padding:1px 8px;margin:0 3px;white-space:normal}
+#cmp-texte .vide{font-family:'Segoe UI',system-ui,sans-serif;font-size:13.5px;color:var(--doux);max-width:56ch}
+body.seance #duo>#compar{display:flex}
+body.seance #sources-zone,body.seance #vortex-c,body.seance #liaison,body.seance .puce-doc{display:none}
+body.seance #centre-haut{padding:7px 16px 6px;display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+body.seance #commandes{padding:0}
+body.seance #ecran-etat{margin:0;text-align:left}
+@media (min-width:1001px){
+  body.seance #duo{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1.7fr) minmax(0,1fr) auto;gap:1px;background:#C9D3DF}
+  body.seance #duo>section:last-child,body.seance #coms{display:contents}
+  body.seance #duo>section:last-child>h2{display:none}
+  body.seance #attente{grid-column:2;grid-row:2;align-self:start;justify-self:end;z-index:3;margin:8px 12px 0 0;padding:2px 10px;border-radius:10px;pointer-events:none}
+  body.seance #attente:empty{display:none}
+  body.seance #compar{grid-column:2;grid-row:1}
+  body.seance #duo>section:first-child{grid-column:2;grid-row:2 / span 2;box-shadow:none}
+  body.seance .src[data-t="dossier"]{grid-column:1;grid-row:1 / span 2}
+  body.seance .src[data-t="moneta"]{grid-column:1;grid-row:3}
+  body.seance .src[data-t="articles"]{grid-column:3;grid-row:1 / span 2}
+  body.seance .src[data-t="compta"]{grid-column:3;grid-row:3}
+  body.seance .src.attente h3{flex-direction:row;justify-content:flex-start;padding:7px 12px;text-align:left}
+  body.seance .src.attente h3::after{content:"à brancher";margin-left:auto;font-family:'Segoe UI',system-ui,sans-serif;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:#93A6BA}
+  body.seance .src.attente .pile{display:none}
+  body.seance #duo>section:first-child h2{padding:8px 16px 8px;font-size:16px}
+}
+@media (max-width:1000px){body.seance #compar{min-height:60vh}}
 </style>
 </head>
 <body>
@@ -534,6 +585,7 @@ body{background:#EEF1F5}
   <span id="voyant" title="Où le son est transcrit"><i></i><span id="voyant-t">Écoute arrêtée</span></span>
   <span class="espace"></span>
   <span id="mesure"></span>
+  <button class="btn clair" id="b-seance" type="button" aria-pressed="false" title="Dossier replié, dernier projet au centre, une zone par source, plein écran">Vue de séance</button>
   <button class="btn clair" id="b-cr" type="button">Enregistrer le compte rendu</button>
 </header>
 <div id="alerte" role="alert"></div>
@@ -590,6 +642,12 @@ body{background:#EEF1F5}
           <button class="btn" type="submit">Ajouter</button>
         </form>
       </section>
+      <section id="compar" aria-label="Comparaison avec le dernier projet">
+        <h2>Dernier projet <small id="cmp-nom"></small><select id="cmp-choix" hidden aria-label="Projet de référence"></select>
+          <span id="cmp-outils"><span id="cmp-etat" aria-live="polite"></span><button id="cmp-suivre" type="button" aria-pressed="true" title="Le texte suit ce qui s'affiche à l'écran de la visio, ou à défaut ce qui se dit">Suivi automatique</button></span></h2>
+        <div id="cmp-ecarts" aria-label="Écarts entre l'écran et le projet"></div>
+        <div id="cmp-texte" tabindex="0"><p class="vide">Aucun projet d'acte dans le dossier. Rangez le dernier projet adressé dans « Projet d'acte » : il s'affichera ici et suivra ce qui défile à l'écran.</p></div>
+      </section>
       <section>
         <h2>Ce qui le confirme ou le conteste <small id="nb-com"></small><span class="zone">l'analyse</span></h2>
         <div id="attente"></div>
@@ -600,7 +658,7 @@ body{background:#EEF1F5}
 </main>
 
 <script>
-/* ==================== COMMENTE v0.15 — 28/11/2026 (base v0.14 du même jour) ==================== */
+/* ==================== COMMENTE v0.16 — 28/11/2026 (base v0.15 du même jour) ==================== */
 /* ---------- appels au serveur sous la garde de CARNET (lot 5 de CARNET, 26/11/2026) ----------
    Les fonctions du serveur de COMMENTE vérifient désormais la personne : chaque appel porte sa connexion
    (en-tête X-Carnet-Jeton, celle que le voile garde sur le poste). L'appel attend que le voile soit levé ;
@@ -676,8 +734,9 @@ async function lireFichier(f) {
   }
   if (n.endsWith(".docx")) {
     if (!window.mammoth) throw new Error("lecteur Word non chargé");
-    const r = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() });
-    return { texte: r.value.trim(), pb: "" };
+    const tampon = await f.arrayBuffer(), r = await mammoth.extractRawText({ arrayBuffer: tampon.slice(0) });
+    let annots = {}; try { annots = await annotationsWord(tampon); } catch (e) {}
+    return { texte: r.value.trim(), pb: "", annots };
   }
   return { texte: (await f.text()).trim(), pb: "" };
 }
@@ -793,14 +852,14 @@ async function ajouterPieces(liste) {
   }
   PREPA.total += neufs.length; PREPA.vagues = (PREPA.vagues || 0) + 1;
   const file = neufs.map((x) => {
-    const p = { nom: x.f.name, chemin: x.chemin, cle: cle(x), titre: x.f.name, dossier: "autre", texte: "", pages: 0, scan: false, pb: "Lecture…" };
+    const p = { nom: x.f.name, chemin: x.chemin, cle: cle(x), titre: x.f.name, dossier: "autre", texte: "", pages: 0, scan: false, pb: "Lecture…", modif: x.f.lastModified || 0 };
     ETAT.pieces.push(p); return { p, f: x.f };
   });
   afficherPieces();
   async function ouvrier() {
     for (let x = file.shift(); x; x = file.shift()) {
       const { p, f } = x;
-      try { const r = await lireFichier(f); p.texte = r.texte; p.pb = r.pb; p.pages = r.pages || 0; p.scan = !!r.scan; }
+      try { const r = await lireFichier(f); p.texte = r.texte; p.pb = r.pb; p.pages = r.pages || 0; p.scan = !!r.scan; p.annots = r.annots || null; }
       catch (e) { p.pb = "Illisible : " + (e.message || e); }
       PREPA.faits++;
       if (!ETAT.pieces.includes(p)) continue;   // retirée pendant la lecture
@@ -915,6 +974,7 @@ $("cherche-r").addEventListener("click", (ev) => { if (ev.target.closest(".ferme
 function afficherPieces() {
   const z = $("pieces");
   vortexSources(); prepaAfficher();
+  if (!PREPA.enCours) try { comparRefaire(); } catch (e) {}   // au tout premier affichage, le comparateur n'est pas encore prêt
   $("pieces-total").textContent = ETAT.pieces.length ? ETAT.pieces.length + " pièce" + (ETAT.pieces.length > 1 ? "s" : "") : "";
   if (!ETAT.pieces.length) { z.innerHTML = '<p class="vide">Dossier vide. Glissez le dossier ci-dessus avant le rendez-vous : chaque pièce est lue, renommée et rangée dans son sous-dossier.</p>'; return; }
   z.innerHTML = DOSSIERS.filter((d) => ETAT.pieces.some((p) => p.dossier === d.id)).map((d) => {
@@ -971,10 +1031,10 @@ function contexteEnvoi() {
 scenarios();
 
 /* ---------- dossier repliable ---------- */
-function plier(replie) {
+function plier(replie, sansMemoire) {
   $("grille").classList.toggle("replie", replie);
   const b = $("b-plier"); b.textContent = replie ? "›" : "‹"; b.setAttribute("aria-expanded", String(!replie)); b.title = replie ? "Déplier le dossier" : "Replier le dossier";
-  try { localStorage.setItem("commente.replie", replie ? "1" : ""); } catch (e) {}
+  if (!sansMemoire) try { localStorage.setItem("commente.replie", replie ? "1" : ""); } catch (e) {}
   if (typeof vortexPlacer === "function") setTimeout(vortexPlacer, 0);
 }
 $("b-plier").addEventListener("click", () => plier(!$("grille").classList.contains("replie")));
@@ -993,6 +1053,7 @@ function ajouterPhrase(texte, quand) {
   ETAT.phrases.push(p); ETAT.enAttente.push(p);
   p.el = ligneFil('<span class="h">' + p.h + '</span>' + echap(p.t));
   $("nb-phrases").textContent = ETAT.phrases.length + " phrase" + (ETAT.phrases.length > 1 ? "s" : "");
+  try { comparVoix(p.t); } catch (e) {}
   envoyer();
 }
 $("fil").addEventListener("mouseover", (ev) => { const e = ev.target.closest(".phrase[data-lot]"); if (e) lier(e.dataset.lot); });
@@ -1342,7 +1403,7 @@ async function demarrer(m) {
     }
     ecranDemarrer(fluxEcran);
   }
-  mode = m; ecoute = true; boutons(); if (!VX.branche) brancher(true); silosEtat();
+  mode = m; ecoute = true; boutons(); if (!VX.branche) brancher(true); silosEtat(); seance(true, true);
   local = await essayerLocal();
   if (!ecoute) return;
   if (!ETAT.phrases.length) $("fil").innerHTML = "";
@@ -1355,7 +1416,7 @@ function arreter() {
   [fluxEcran, fluxMicro].forEach((f) => { if (f) f.getTracks().forEach((t) => t.stop()); });
   fluxEcran = fluxMicro = null; pisteSon = null;
   if (ctxSon) { try { ctxSon.close(); } catch (e) {} ctxSon = null; }
-  mode = null; boutons(); silosEtat();
+  mode = null; boutons(); silosEtat(); seance(false);
   voyant("", "Écoute arrêtée");
 }
 function silosEtat() { $("sources").querySelectorAll(".silo").forEach((el) => el.classList.toggle("vive", !!mode)); vortexDessiner(true); }
@@ -1491,11 +1552,262 @@ async function lirePage() {
     ecranEtat("Page lue à " + ETAT.ecran.h + " en " + (ms / 1000).toFixed(1).replace(".", ",") + " s (" + texte.length.toLocaleString("fr-FR") + " caractères) "
       + "<details><summary>voir le texte lu</summary><div id=\"ecran-texte\">" + echap(texte) + "</div></details>");
     ETAT.ecran.el = ligneFil('<span class="h">' + ETAT.ecran.h + '</span>Nouvelle page à l\'écran, lue et jointe à l\'analyse.', "page");
+    try { comparEcran(texte, ETAT.ecran.h); } catch (e) {}
     ETAT.ecranNouveau = true; envoyer();
   } catch (e) {
     ecranEtat("Lecture de l'écran impossible : " + echap(e.message || e) + ". L'audio continue.");
   } finally { ECR.enCours = false; }
 }
+
+/* ==================== v0.16 — COMPARATEUR avec le dernier projet (calcul fait sur le poste, rien n'est envoyé) ====================
+   Le dernier projet adressé (pièce rangée dans « Projet d'acte ») s'affiche au centre de la vue de séance.
+   Chaque page lue à l'écran de la visio est RETROUVÉE dans le projet (suites de trois mots communes), le texte défile jusqu'à elle,
+   puis les deux textes sont alignés mot à mot : un mot changé, ajouté ou disparu entre deux passages identiques est signalé.
+   La lecture de l'écran est automatique : une lettre mal lue est tolérée, un chiffre ne l'est jamais ; tout écart reste « à vérifier ».
+   À défaut de page à l'écran, ce qui se dit fait défiler le texte (sans relever d'écart : la parole est trop imprécise pour cela). */
+/* --- moteur (fonctions pures, essayées hors du navigateur) --- */
+function cmpMots(texte) {
+  const t = String(texte || ""), out = [], re = /\d{1,3}(?:[   .]\d{3})+(?!\d)|[\p{L}\p{N}]+/gu;
+  for (let m = re.exec(t); m; m = re.exec(t)) {
+    const brut = m[0];
+    const n = /^\d/.test(brut) ? brut.replace(/[^\dA-Za-z]/g, "").toLowerCase()
+      : brut.toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "");
+    if (n.length < 2 && !/\d/.test(n)) continue;   // lettres d'élision et initiales isolées : sans valeur pour l'alignement
+    out.push({ n, d: m.index, f: m.index + brut.length });
+  }
+  return out;
+}
+function cmpDistance(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prec = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cour = [i]; let mini = i;
+    for (let j = 1; j <= b.length; j++) {
+      cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cour[j] < mini) mini = cour[j];
+    }
+    if (mini > max) return max + 1;
+    prec = cour;
+  }
+  return prec[b.length];
+}
+// deux mots « égaux » pour l'alignement : identiques, ou à une lettre près (deux pour un mot long) ; un chiffre doit être exact
+function cmpEgal(a, b) {
+  if (a === b) return true;
+  if (/\d/.test(a) || /\d/.test(b)) return false;
+  const l = Math.min(a.length, b.length);
+  if (l < 4) return false;
+  const tol = l >= 9 ? 2 : 1;
+  return cmpDistance(a, b, tol) <= tol;
+}
+function cmpIndexer(mots) {
+  const tri = new Map();
+  for (let i = 0; i + 2 < mots.length; i++) {
+    const k = mots[i].n + " " + mots[i + 1].n + " " + mots[i + 2].n;
+    let l = tri.get(k); if (!l) tri.set(k, l = []);
+    if (l.length < 40) l.push(i);
+  }
+  return tri;
+}
+// retrouve dans le projet le passage qui partage le plus de suites de trois mots avec la requête ; à égalité, le plus proche de « pres »
+function cmpSituer(tri, requete, minimum, pres) {
+  const couples = [];
+  for (let j = 0; j + 2 < requete.length; j++) {
+    const l = tri.get(requete[j].n + " " + requete[j + 1].n + " " + requete[j + 2].n);
+    if (l) for (const p of l) couples.push([p - j, j, p]);
+  }
+  if (!couples.length) return null;
+  couples.sort((x, y) => x[0] - y[0]);
+  const LARGEUR = 60; let meilleur = null, g = 0; const vus = new Map();
+  for (let d = 0; d < couples.length; d++) {
+    vus.set(couples[d][1], (vus.get(couples[d][1]) || 0) + 1);
+    while (couples[d][0] - couples[g][0] > LARGEUR) { const j = couples[g][1], c = vus.get(j) - 1; if (c) vus.set(j, c); else vus.delete(j); g++; }
+    const voix = vus.size, milieu = (couples[g][0] + couples[d][0]) / 2;
+    const mieux = !meilleur || voix > meilleur.voix || (voix === meilleur.voix && pres >= 0 && Math.abs(milieu - pres) < Math.abs(meilleur.milieu - pres));
+    if (mieux) meilleur = { voix, g, d, milieu };
+  }
+  if (!meilleur || meilleur.voix < minimum) return null;
+  let debut = Infinity, fin = -1;
+  for (let i = meilleur.g; i <= meilleur.d; i++) { debut = Math.min(debut, couples[i][2]); fin = Math.max(fin, couples[i][2] + 2); }
+  return { debut, fin, voix: meilleur.voix };
+}
+// aligne les mots du projet (A, fenêtre [a0, a1[) sur ceux de l'écran (B) : plus longue suite commune, à l'égalité tolérante près
+function cmpAligner(A, a0, a1, B) {
+  const n = a1 - a0, m = B.length, L = new Uint16Array((n + 1) * (m + 1)), memo = new Map();
+  const eg = (i, j) => { const x = A[a0 + i].n, y = B[j].n; if (x === y) return true; const k = x + "|" + y; let v = memo.get(k); if (v === undefined) memo.set(k, v = cmpEgal(x, y)); return v; };
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i * (m + 1) + j] = eg(i, j) ? L[(i + 1) * (m + 1) + j + 1] + 1 : Math.max(L[(i + 1) * (m + 1) + j], L[i * (m + 1) + j + 1]);
+  const paires = []; let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (eg(i, j)) { paires.push([a0 + i, j]); i++; j++; }
+    else if (L[(i + 1) * (m + 1) + j] >= L[i * (m + 1) + j + 1]) i++; else j++;
+  }
+  return paires;
+}
+// écarts entre deux passages identiques (au moins trois mots communs de suite avant et après)
+function cmpEcarts(A, B, paires) {
+  const out = [], suite = (k, sens) => { let c = 1; for (let q = k; q + sens >= 0 && q + sens < paires.length && paires[q + sens][0] === paires[q][0] + sens && paires[q + sens][1] === paires[q][1] + sens; q += sens) c++; return c; };
+  for (let k = 0; k + 1 < paires.length; k++) {
+    const [pa, pb] = paires[k], [qa, qb] = paires[k + 1];
+    if (qa === pa + 1 && qb === pb + 1) continue;
+    if (suite(k, -1) < 3 || suite(k + 1, 1) < 3) continue;
+    const D = A.slice(pa + 1, qa), I = B.slice(pb + 1, qb);
+    const colle = (l) => l.map((x) => x.n).join("");
+    if (D.length && I.length && cmpEgal(colle(D), colle(I))) continue;            // mot coupé ou recollé par la lecture : pas un écart
+    const pese = (l) => l.some((x) => /\d/.test(x.n) || x.n.length >= 3);
+    let nature;
+    if (D.length && I.length) { if (!pese(D) && !pese(I)) continue; nature = "modifie"; }
+    else if (I.length) { if (I.filter((x) => x.n.length >= 3 && !/^\d+$/.test(x.n)).length < 3 && !(I.length <= 3 && I.some((x) => /\d/.test(x.n)))) continue; nature = "ajoute"; }
+    else { if (!pese(D)) continue; nature = "absent"; }
+    out.push({ nature, a: pa + 1, b: qa, i0: pb + 1, i1: qb });   // projet : mots [a, b[ ; écran : mots [i0, i1[
+  }
+  return out;
+}
+/* --- fin du moteur --- */
+/* --- écran du comparateur --- */
+const CMP = { cle: "", choix: "", piece: null, paras: [], mots: [], tri: new Map(), pos: -1, ecarts: [], vus: new Set(), suivre: true };
+function cmpCandidats() { return ETAT.pieces.filter((p) => p.dossier === "projet" && p.texte && !p.scan); }
+// le projet de référence : celui que le notaire a choisi, sinon le plus récemment modifié des projets du dossier
+function cmpReference() {
+  const c = cmpCandidats(); if (!c.length) return null;
+  return c.find((p) => p.cle === CMP.choix) || c.slice().sort((x, y) => (y.modif || 0) - (x.modif || 0))[0];
+}
+function comparRefaire() {
+  const p = cmpReference(), cle = p ? p.cle + "|" + p.texte.length : "", c = cmpCandidats(), sel = $("cmp-choix");
+  sel.hidden = c.length < 2;
+  sel.innerHTML = c.map((x) => '<option value="' + echap(x.cle) + '"' + (x === p ? " selected" : "") + '>' + echap(x.nom) + '</option>').join("");
+  if (cle === CMP.cle) return;
+  Object.assign(CMP, { cle, piece: p, paras: [], mots: [], tri: new Map(), pos: -1, ecarts: [], vus: new Set() });
+  $("cmp-nom").textContent = p ? (c.length < 2 ? p.nom : "") : "";
+  $("cmp-ecarts").innerHTML = ""; cmpEtat("");
+  const z = $("cmp-texte");
+  if (!p) { z.innerHTML = '<p class="vide">Aucun projet d\'acte dans le dossier. Rangez le dernier projet adressé dans « Projet d\'acte » : il s\'affichera ici et suivra ce qui défile à l\'écran.</p>'; return; }
+  const annots = p.annots || {};
+  p.texte.split(/\n+/).forEach((brut) => {
+    const t = brut.trim(); if (!t) return;
+    const page = /^\[page \d+\]$/.test(t), mots = page ? [] : cmpMots(t), i = CMP.paras.length;
+    const annot = page ? "" : (annots[mots.map((m) => m.n).join(" ")] || "");
+    CMP.paras.push({ t, page, debut: CMP.mots.length, annot });
+    mots.forEach((m) => { m.p = i; CMP.mots.push(m); });
+    CMP.paras[i].fin = CMP.mots.length;
+  });
+  CMP.tri = cmpIndexer(CMP.mots);
+  z.innerHTML = CMP.paras.map((q, i) => q.page ? '<p class="page" data-i="' + i + '">' + echap(q.t.replace(/[\[\]]/g, "")) + '</p>'
+    : '<p data-i="' + i + '"' + (q.annot ? ' class="annote" data-annot="' + echap(q.annot) + '"' : "") + '>' + echap(q.t) + '</p>').join("");
+  z.scrollTop = 0;
+  const na = CMP.paras.filter((q) => q.annot).length;
+  cmpEtat(CMP.mots.length.toLocaleString("fr-FR") + " mots" + (na ? " · " + na + " passage" + (na > 1 ? "s" : "") + " encore annoté" + (na > 1 ? "s" : "") : ""));
+}
+function cmpEtat(t) { $("cmp-etat").textContent = t; }
+function cmpPara(i) { return $("cmp-texte").querySelector('p[data-i="' + i + '"]'); }
+function cmpMarquer(classe, debut, fin) {
+  $("cmp-texte").querySelectorAll("p." + classe).forEach((e) => e.classList.remove(classe));
+  if (debut < 0 || !CMP.mots.length) return null;
+  const p0 = CMP.mots[Math.max(0, debut)].p, p1 = CMP.mots[Math.min(CMP.mots.length - 1, fin)].p;
+  for (let i = p0; i <= p1; i++) { const e = cmpPara(i); if (e && !CMP.paras[i].page) e.classList.add(classe); }
+  return cmpPara(p0);
+}
+function cmpAller(el) { if (!el || !CMP.suivre) return; const z = $("cmp-texte"); z.scrollTo({ top: Math.max(0, el.offsetTop - 14), behavior: "smooth" }); }
+// réécrit un paragraphe avec ses écarts : mots du projet soulignés, et à côté ce qui est affiché à l'écran
+function cmpPeindre(i) {
+  const q = CMP.paras[i], e = cmpPara(i); if (!e || q.page) return;
+  const marques = CMP.ecarts.filter((x) => x.p === i).sort((x, y) => x.d - y.d);
+  let html = "", c = 0;
+  marques.forEach((x) => {
+    if (x.d < c) return;
+    html += echap(q.t.slice(c, x.d));
+    if (x.nature === "ajoute") html += '<span class="ec-e" id="ec-' + x.id + '">ajouté à l\'écran : « ' + echap(x.ecran) + ' »</span> ';
+    else html += '<mark class="ec" id="ec-' + x.id + '">' + echap(q.t.slice(x.d, x.f)) + '</mark><span class="ec-e">' + (x.nature === "absent" ? "absent de l'écran" : "à l'écran : « " + echap(x.ecran) + " »") + '</span>';
+    c = x.nature === "ajoute" ? x.d : x.f;
+  });
+  e.innerHTML = html + echap(q.t.slice(c));
+}
+const CMP_NATURE = { modifie: "Modifié", ajoute: "Ajouté à l'écran", absent: "Absent de l'écran" };
+function cmpListe() {
+  $("cmp-ecarts").innerHTML = CMP.ecarts.map((x) => '<button type="button" class="cmp-ec" data-id="' + x.id + '"><b>≠ ' + x.h + ' — ' + CMP_NATURE[x.nature] + '</b> : '
+    + (x.nature === "ajoute" ? "« " + echap(x.ecran) + " »" : "projet « " + echap(x.projet) + " »" + (x.nature === "modifie" ? " → écran « " + echap(x.ecran) + " »" : "")) + ' <i>(lecture automatique, à vérifier)</i></button>').join("");
+}
+// une page vient d'être lue à l'écran : la retrouver dans le projet, y amener le texte, relever les écarts
+function comparEcran(texte, h) {
+  if (!CMP.mots.length) return;
+  const propre = String(texte || "").replace(/([a-zà-ÿ])-\s*\n\s*([a-zà-ÿ])/g, "$1$2"), B = cmpMots(propre).slice(0, 1600);
+  if (B.length < 12) return;
+  const s = cmpSituer(CMP.tri, B, Math.max(5, Math.round(B.length * 0.08)), CMP.pos);
+  if (!s) { cmpEtat("Page de " + h + " : non retrouvée dans le projet"); cmpMarquer("vu", -1); return; }
+  CMP.pos = (s.debut + s.fin) / 2;
+  cmpMarquer("dit", -1); cmpAller(cmpMarquer("vu", s.debut, s.fin));
+  const a0 = Math.max(0, s.debut - 15), a1 = Math.min(CMP.mots.length, s.fin + 16);
+  const neufs = cmpEcarts(CMP.mots, B, cmpAligner(CMP.mots, a0, a1, B)); let ajoutes = 0;
+  neufs.forEach((x) => {
+    const ecran = x.i1 > x.i0 ? propre.slice(B[x.i0].d, B[x.i1 - 1].f).replace(/\s+/g, " ").slice(0, 300) : "";
+    const ancre = CMP.mots[Math.min(x.a, CMP.mots.length - 1)], dernier = x.b > x.a ? CMP.mots[x.b - 1] : null;
+    const cle = x.nature + "|" + x.a + "|" + x.b + "|" + B.slice(x.i0, x.i1).map((m) => m.n).join(" ");
+    if (CMP.vus.has(cle)) return; CMP.vus.add(cle);
+    // un écart ne déborde pas de son paragraphe : s'il en couvre plusieurs, il est marqué dans le premier
+    const f = dernier && dernier.p === ancre.p ? dernier.f : (x.b > x.a ? CMP.paras[ancre.p].t.length : ancre.d);
+    const projet = x.b > x.a ? (dernier.p === ancre.p ? CMP.paras[ancre.p].t.slice(ancre.d, f) : CMP.mots.slice(x.a, x.b).map((m) => CMP.paras[m.p].t.slice(m.d, m.f)).join(" ")).slice(0, 300) : "";
+    CMP.ecarts.push({ id: CMP.ecarts.length + 1, h, nature: x.nature, p: ancre.p, d: ancre.d, f, projet, ecran });
+    ajoutes++; cmpPeindre(ancre.p);
+  });
+  if (ajoutes) cmpListe();
+  cmpEtat("Suit l'écran (" + h + ")" + (CMP.ecarts.length ? " · " + CMP.ecarts.length + " écart" + (CMP.ecarts.length > 1 ? "s" : "") : ""));
+}
+// ce qui vient d'être dit : simple repère dans le projet ; le texte n'y va que si aucune page n'a été lue à l'écran depuis vingt secondes
+function comparVoix(texte) {
+  if (!CMP.mots.length) return;
+  const q = cmpMots(texte); if (q.length < 6) return;
+  const s = cmpSituer(CMP.tri, q, 3, CMP.pos); if (!s) return;
+  const el = cmpMarquer("dit", s.debut, s.fin);
+  if (!ETAT.ecran || Date.now() - ETAT.ecran.quand > 20000) { CMP.pos = (s.debut + s.fin) / 2; cmpAller(el); if (!ETAT.ecran) cmpEtat("Suit la parole"); }
+}
+$("cmp-choix").addEventListener("change", (ev) => { CMP.choix = ev.target.value; comparRefaire(); });
+$("cmp-suivre").addEventListener("click", () => { CMP.suivre = !CMP.suivre; $("cmp-suivre").setAttribute("aria-pressed", String(CMP.suivre)); });
+$("cmp-ecarts").addEventListener("click", (ev) => { const b = ev.target.closest(".cmp-ec"); if (!b) return; const e = document.getElementById("ec-" + b.dataset.id); if (e) $("cmp-texte").scrollTo({ top: Math.max(0, e.closest("p").offsetTop - 14), behavior: "smooth" }); });
+function journalEcarts() {
+  if (!CMP.piece) return "";
+  return "\n\n=== ÉCARTS ENTRE L'ÉCRAN ET LE DERNIER PROJET (comparateur ; lecture automatique de l'écran : à vérifier) ===\n"
+    + "Projet de référence : " + CMP.piece.nom + " — " + (CMP.ecarts.length ? CMP.ecarts.length + " écart" + (CMP.ecarts.length > 1 ? "s" : "") : "aucun écart relevé") + "\n"
+    + CMP.ecarts.map((x) => "\n" + x.id + ". [" + x.h + "] " + CMP_NATURE[x.nature]
+      + (x.projet ? "\n   Projet : « " + x.projet + " »" : "") + (x.ecran ? "\n   Écran : « " + x.ecran + " »" : "")
+      + "\n   Passage : « " + CMP.paras[x.p].t.slice(0, 160) + (CMP.paras[x.p].t.length > 160 ? "…" : "") + " »").join("\n");
+}
+
+/* ---------- passages encore annotés d'un projet Word (v0.16) : commentaires, modifications suivies, surlignage.
+   Le fichier est ouvert sur le poste ; seul le texte des paragraphes concernés est retenu, pour les colorer dans le comparateur. ---------- */
+async function annotationsWord(tampon) {
+  if (!window.JSZip) return {};
+  const zip = await JSZip.loadAsync(tampon), f = zip.file("word/document.xml"); if (!f) return {};
+  const doc = new DOMParser().parseFromString(await f.async("string"), "application/xml"), out = {};
+  const a = (p, nom) => p.getElementsByTagName(nom).length > 0;
+  [...doc.getElementsByTagName("w:p")].forEach((p) => {
+    const quoi = [];
+    if (a(p, "w:commentRangeStart") || a(p, "w:commentReference")) quoi.push("commentaire");
+    if (a(p, "w:ins") || a(p, "w:del")) quoi.push("modification suivie");
+    if (a(p, "w:highlight")) quoi.push("surlignage");
+    if (!quoi.length) return;
+    const cle = cmpMots([...p.getElementsByTagName("w:t")].map((t) => t.textContent).join("")).map((m) => m.n).join(" ");
+    if (cle) out[cle] = quoi.join(", ");
+  });
+  return out;
+}
+
+/* ---------- vue de séance (v0.16) : à l'écoute, le dossier se replie, le haut se réduit, la page passe en plein écran ;
+   au centre le dernier projet et, dessous, ce qui se dit ; de part et d'autre, une zone par source. ---------- */
+const SEANCE = { replie: false };
+function seance(oui, pleinEcran) {
+  if (document.body.classList.contains("seance") === oui) return;
+  if (oui) SEANCE.replie = $("grille").classList.contains("replie");
+  document.body.classList.toggle("seance", oui);
+  $("b-seance").setAttribute("aria-pressed", String(oui));
+  plier(oui ? true : SEANCE.replie, true);
+  try {
+    if (oui && pleinEcran && !document.fullscreenElement && document.documentElement.requestFullscreen) { const r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => {}); }
+    if (!oui && document.fullscreenElement) { const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => {}); }
+  } catch (e) {}
+  comparRefaire();
+  if (typeof vortexPlacer === "function") setTimeout(vortexPlacer, 0);
+}
+$("b-seance").addEventListener("click", () => seance(!document.body.classList.contains("seance"), true));
 
 /* ---------- journal des alertes (v0.15) : ce qui a contredit ce qui se disait, dans l'ordre de la séance.
    Il figure en tête du compte rendu, qui reste un fichier produit sur le poste : rien n'est envoyé ni gardé ailleurs. ---------- */
@@ -1516,7 +1828,7 @@ $("b-cr").addEventListener("click", () => {
   const d = new Date();
   let t = "COMMENTE — compte rendu du " + d.toLocaleDateString("fr-FR") + "\n\nContexte : " + (contexteEnvoi() || "(non précisé)")
     + "\nPièces : " + (ETAT.pieces.map((p) => nomEnvoi(p)).join(" ; ") || "(aucune)")
-    + journalAlertes()
+    + journalAlertes() + journalEcarts()
     + "\n\n=== CE QUI S'EST DIT (transcription automatique, interlocuteurs non distingués) ===\n"
     + ETAT.phrases.map((p) => "[" + p.h + "] " + p.t).join("\n")
     + "\n\n=== ÉLÉMENTS QUI CONFIRMENT OU CONTESTENT ===\n"
@@ -1529,7 +1841,7 @@ $("b-cr").addEventListener("click", () => {
 });
 window.addEventListener("beforeunload", (ev) => { if (ETAT.phrases.length || ETAT.lectures.length) { ev.preventDefault(); ev.returnValue = ""; } });
 try { if (localStorage.getItem("commente.replie")) plier(true); } catch (e) {}
-window.COMMENTE_ESSAI = { ETAT, VX, fusionner, ressemblance, afficherCom, envoyer, classer, DOSSIERS, SCN, get mode() { return mode; } };   // pour les essais
+window.COMMENTE_ESSAI = { ETAT, VX, CMP, comparEcran, comparVoix, seance, fusionner, ressemblance, afficherCom, envoyer, classer, DOSSIERS, SCN, get mode() { return mode; } };   // pour les essais
 })();
 </script>
 
