@@ -1,0 +1,68 @@
+// COMMENTE — api/_base.js — la base de documentation de l'étude (v0.17, 28/11/2026)
+//
+// La documentation de COMMENTE (doctrine, notes, articles) vit dans une base Neon À PART de celle de CARNET :
+// huit sites, huit réseaux — une base commune est le seul endroit que tous les postes atteignent.
+// Seul le TEXTE est gardé, découpé en passages ; aucun fichier, aucune pièce de dossier, aucun nom de client.
+//
+//   DATABASE_URL (variable Vercel) — chaîne de connexion du projet Neon « commente ». Sans elle, COMMENTE marche comme avant.
+//
+// Les tables sont créées par la fonction elle-même au premier versement : aucune commande à taper dans Neon.
+// Le fichier commence par un tiret bas : Vercel n'en fait pas une adresse publique.
+
+let sql = null;
+function base() {
+  if (!process.env.DATABASE_URL) return null;
+  if (!sql) { const { neon } = require("@neondatabase/serverless"); sql = neon(process.env.DATABASE_URL); }
+  return sql;
+}
+
+// les rayons de la bibliothèque portent les mêmes intitulés que les types d'acte de la page (arbitrage du 27/11/2026 ; pas de rayon « général »)
+const RAYONS = { vente: "Vente", promesse: "Promesse de vente", succession: "Succession", donation: "Projet de donation",
+  matrimonial: "Organisation matrimoniale", bail: "Bail commercial", partage: "Partage", autre: "Autre" };
+
+async function preparer(sql) {
+  await sql`CREATE TABLE IF NOT EXISTS doc_document (
+    id SERIAL PRIMARY KEY, rayon TEXT NOT NULL, titre TEXT NOT NULL, empreinte TEXT NOT NULL UNIQUE,
+    caracteres INTEGER NOT NULL DEFAULT 0, passages INTEGER NOT NULL DEFAULT 0, complet BOOLEAN NOT NULL DEFAULT FALSE,
+    verse_le TIMESTAMPTZ NOT NULL DEFAULT NOW(), verse_par TEXT NOT NULL DEFAULT '')`;
+  await sql`CREATE TABLE IF NOT EXISTS doc_passage (
+    id BIGSERIAL PRIMARY KEY, document_id INTEGER NOT NULL REFERENCES doc_document(id) ON DELETE CASCADE,
+    ordre INTEGER NOT NULL DEFAULT 0, page INTEGER NOT NULL DEFAULT 0, texte TEXT NOT NULL,
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('french', texte)) STORED)`;
+  await sql`CREATE INDEX IF NOT EXISTS doc_passage_tsv ON doc_passage USING GIN (tsv)`;
+  await sql`CREATE INDEX IF NOT EXISTS doc_passage_document ON doc_passage (document_id)`;
+}
+
+// une table absente (base neuve, rien encore versé) n'est pas une panne : la documentation est simplement vide
+const tableAbsente = (e) => /does not exist|n'existe pas|42P01/i.test(String((e && (e.code || "")) + " " + (e && e.message)));
+
+const MOTS_VIDES = new Set("alors aussi autre avec avoir bien cela cette comme dans dire donc elle elles encore entre etre faire fait faut leur leurs mais meme nous notre pour plus quand quel quelle sans sera sont sous tous tout toute toutes tres vous votre deja depuis puis ainsi celui celle ceux dont etait avait aura peut doit vont voila voici merci bonjour oui non parce quoi".split(" "));
+const sansAccent = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+// mots utiles d'un propos : au moins quatre lettres, hors mots courants, sans doublon ; les accents sont gardés pour la recherche
+function motsUtiles(texte, max) {
+  const vus = new Set(), out = [];
+  for (const m of String(texte || "").toLowerCase().match(/\p{L}{4,}/gu) || []) {
+    const cle = sansAccent(m); if (MOTS_VIDES.has(cle) || vus.has(cle)) continue;
+    vus.add(cle); out.push(m); if (out.length >= max) break;
+  }
+  return out;
+}
+
+// passages de la documentation qui se rapportent à ce qui vient d'être dit ; le rayon du type d'acte en cours passe devant.
+// Un passage n'est retenu que s'il partage au moins TROIS mots utiles avec le propos : mieux vaut rien qu'un extrait hors sujet.
+async function chercherDoc(sql, propos, rayon, max) {
+  const mots = motsUtiles(propos, 28);
+  if (mots.length < 3) return [];
+  const requete = mots.join(" | "), r = RAYONS[rayon] ? rayon : "";
+  let lignes;
+  try {
+    lignes = await sql`SELECT p.texte, p.page, d.titre, d.rayon
+      FROM doc_passage p JOIN doc_document d ON d.id = p.document_id, to_tsquery('french', ${requete}) q
+      WHERE d.complet AND p.tsv @@ q
+      ORDER BY ts_rank_cd(p.tsv, q) * (CASE WHEN d.rayon = ${r} THEN 2 ELSE 1 END) DESC LIMIT 24`;
+  } catch (e) { if (tableAbsente(e)) return []; throw e; }
+  const racines = mots.map((m) => sansAccent(m).slice(0, 6));
+  return lignes.filter((l) => { const t = sansAccent(l.texte); return racines.filter((x) => t.includes(x)).length >= 3; }).slice(0, max || 6);
+}
+
+module.exports = { base, preparer, chercherDoc, motsUtiles, tableAbsente, RAYONS };
