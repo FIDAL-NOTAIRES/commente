@@ -1,4 +1,10 @@
-// COMMENTE — v0.14 (28/11/2026 soir) — fonction serveur unique : éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.17 (28/11/2026 nuit) — éléments qui confirment ou contestent ce qui se dit.
+// v0.17 : DOCUMENTATION DE L'ÉTUDE. Quand la base de documentation est branchée (voir api/_base.js), les passages qui se rapportent
+// à ce qui vient d'être dit sont joints à l'analyse (six au plus, le rayon du type d'acte en cours d'abord) ; le modèle peut alors
+// donner un élément de type "doc" (deux au plus), avec l'extrait mot pour mot, le titre du document et la page. Si la base
+// ne répond pas en une seconde et demie, l'analyse part sans elle : la documentation ne doit jamais retarder une alerte.
+// Sans variable DATABASE_URL, rien ne change.
+// (historique) v0.14 (28/11/2026 soir) :
 // v0.14 : la page envoie la SITUATION du rendez-vous (« client », « confrere », « signature »), choisie avec le type d'acte.
 // Le comportement en dépend : échange avec le client = questions à poser et pièces manquantes ; échange avec le confrère =
 // ce qui contredit le dossier ; signature = silence, sauf écart (les confirmations et les questions sont écartées ici même).
@@ -33,11 +39,14 @@
 // sans connexion valide ou sans droit sur COMMENTE, elle refuse et la clé d'analyse n'est jamais sollicitée.
 
 const { verifierPersonne } = require("./_acces.js");
+const { base, chercherDoc, RAYONS } = require("./_base.js");
 
 const MODELE = process.env.COMMENTE_MODELE || "claude-haiku-5-5";
 const MAX_PIECES = 400000;   // caractères, toutes pièces confondues
 const MAX_ECRAN = 20000;     // caractères de la page affichée à l'écran
 const MAX_PASSAGES = 80000;  // caractères, tous passages confondus (dossier volumineux)
+const MAX_DOC = 12000;       // caractères de documentation joints à une analyse
+const DELAI_DOC_MS = 1500;   // au-delà, l'analyse part sans la documentation
 
 const CONSIGNES = `Tu assistes un notaire de FIDAL Notaires pendant une réunion (visio ou rendez-vous). Tu entends la conversation par une transcription automatique, imparfaite : des mots peuvent être mal reconnus et les interlocuteurs ne sont pas distingués.
 Ton rôle : afficher, en regard de ce qui se dit, les ÉLÉMENTS qui le CONFIRMENT ou qui le CONTESTENT, tirés des pièces du dossier et du droit applicable. Le notaire les lit d'un coup d'œil pendant que la réunion continue.
@@ -49,6 +58,7 @@ Quatre types d'élément (« type ») :
 - "dossier" : un élément d'une autre pièce du dossier ;
 - "loi" : un article de loi ou une règle de droit applicable ;
 - "vigilance" : un point de vigilance notariale ou une question à poser, sans pièce à l'appui.
+Un cinquième type, "doc", n'existe que si un bloc DOCUMENTATION DE L'ÉTUDE t'est fourni (voir plus bas).
 
 Quatre appréciations (« verdict ») :
 - "confirme" : la pièce ou le texte dit la même chose que ce qui vient d'être dit ;
@@ -71,6 +81,10 @@ Règles impératives :
 - PASSAGES (quand ils te sont fournis) : le dossier est volumineux et tu n'en vois que des extraits choisis automatiquement, en plus du projet d'acte. Ne conclus JAMAIS qu'une pièce ou le dossier « ne dit rien » d'un point : ce que tu ne vois pas peut exister. Dans ce cas, utilise "a_verifier" ou tais-toi.
 - « texte » : une ou deux phrases courtes, en français correct, sans aucun mot anglais. On parle de l'office ou de l'étude, jamais du cabinet.
 - « repere » : l'article, le titre ou le passage de l'acte concerné, tel qu'il apparaît (par exemple « Article 7 – Conditions suspensives ») ; vide si aucun.
+
+DOCUMENTATION DE L'ÉTUDE (quand elle t'est fournie) : extraits de doctrine, de notes et d'articles choisis automatiquement d'après ce qui vient d'être dit. Ils éclairent le DROIT ; ils ne prouvent aucun fait du dossier et ne remplacent pas le texte en vigueur.
+- Si un extrait confirme, nuance ou contredit ce qui vient d'être dit, donne un élément de type "doc" : « extrait » recopié mot pour mot, « piece » = le titre du document (et la page quand elle est indiquée), « texte » = ce qu'il faut en retenir en une phrase.
+- Un extrait qui ne se rapporte pas vraiment au point débattu est ignoré. Sans bloc de documentation, n'utilise jamais le type "doc".
 
 PAGE AFFICHÉE À L'ÉCRAN (quand elle t'est fournie) : c'est le texte de l'acte ou du document que les participants font défiler dans la visio, lu automatiquement à l'écran. Cette lecture peut contenir des erreurs de caractères (lettres ou chiffres mal reconnus, coupures de lignes).
 - Compare-la aux pièces, en particulier au projet d'acte reçu : signale toute clause ajoutée, supprimée ou modifiée, tout chiffre, date, nom ou condition qui diffère ("contredit").
@@ -114,7 +128,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.14", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY });
+    res.status(200).json({ outil: "commente", version: "0.17", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -146,6 +160,12 @@ module.exports = async function handler(req, res) {
   }).filter(Boolean).join("\n\n");
 
   const situation = corps && SITUATIONS[corps.situation] ? corps.situation : "";
+  // v0.17 : la documentation de l'étude, cherchée pendant que le reste du message se prépare
+  const propos = nouvelles.map((p) => String((p && p.t) || "")).join(" ").slice(0, 3000);
+  const sqlDoc = base();
+  const attenteDoc = sqlDoc && propos.trim()
+    ? Promise.race([chercherDoc(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "", 6).catch(() => []), new Promise((r) => setTimeout(() => r([]), DELAI_DOC_MS))])
+    : Promise.resolve([]);
   const contenu = [];
   contenu.push({
     type: "text",
@@ -167,6 +187,12 @@ module.exports = async function handler(req, res) {
       + "\n\nFIL RÉCENT DE LA CONVERSATION :\n" + (lignes(corps.fil) || "(début de réunion)")
       + "\n\nCE QUI VIENT D'ÊTRE DIT (à commenter s'il y a lieu) :\n" + (lignes(nouvelles) || "(rien de nouveau)")
   });
+  let totalDoc = 0;
+  const docs = (await attenteDoc).map((d) => {
+    const t = String(d.texte || "").slice(0, Math.max(0, MAX_DOC - totalDoc)); totalDoc += t.length;
+    return t ? `<document titre="${String(d.titre || "").slice(0, 240).replace(/"/g, "'")}" rayon="${RAYONS[d.rayon] || ""}"${Number(d.page) > 0 ? ` page="${Number(d.page)}"` : ""}>\n${t}\n</document>` : "";
+  }).filter(Boolean);
+  if (docs.length) contenu.push({ type: "text", text: "DOCUMENTATION DE L'ÉTUDE (extraits choisis automatiquement d'après ce qui vient d'être dit) :\n\n" + docs.join("\n\n") });
   if (ecran) {
     contenu.push({
       type: "text",
@@ -193,7 +219,7 @@ module.exports = async function handler(req, res) {
     res.status(502).json({ erreur: "Analyse refusée : " + m }); return;
   }
   const texte = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").replace(/```json|```/g, "").trim();
-  const TYPES = ["projet", "dossier", "loi", "vigilance"], VERDICTS = ["confirme", "contredit", "a_verifier", "question"];
+  const TYPES = ["projet", "dossier", "loi", "vigilance", "doc"], VERDICTS = ["confirme", "contredit", "a_verifier", "question"];
   let elements = [];
   try {
     const a = texte.indexOf("{"), b = texte.lastIndexOf("}");
@@ -209,12 +235,14 @@ module.exports = async function handler(req, res) {
         extrait: String(c.extrait || "").slice(0, 500),
         article: String(c.article || "").slice(0, 120)
       }));
+    // v0.17 : pas d'élément « documentation » sans documentation jointe, ni sans extrait ou sans titre
+    elements = elements.filter((c) => c.type !== "doc" || (docs.length && c.extrait && c.piece));
     // v0.14 : en signature, seuls les écarts passent (ni confirmation ni question), quoi que réponde le modèle
     if (situation === "signature") elements = elements.filter((c) => c.verdict === "contredit" || c.verdict === "a_verifier");
     // au plus deux éléments par type, quatre tirés du dossier (projet, autres pièces, vigilance), six en tout
     const parType = {}; let duDossier = 0;
     elements = elements.filter((c) => (parType[c.type] = (parType[c.type] || 0) + 1) <= 2)
-      .filter((c) => c.type === "loi" || ++duDossier <= 4).slice(0, 6);
+      .filter((c) => c.type === "loi" || c.type === "doc" || ++duDossier <= 4).slice(0, 6);
   } catch (e) { elements = []; }
   const commentaires = elements.map((c) => ({
     nature: c.verdict === "contredit" ? "alerte" : c.verdict === "question" ? "question" : "precision",
@@ -225,6 +253,7 @@ module.exports = async function handler(req, res) {
     elements,
     commentaires,
     situation,
+    documentation: docs.length,
     duree_ms: Date.now() - debut,
     modele: MODELE,
     cache: { lu: u.cache_read_input_tokens || 0, ecrit: u.cache_creation_input_tokens || 0 }
