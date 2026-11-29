@@ -1,4 +1,14 @@
-// COMMENTE — v0.24 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.25 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.25 : OBSTACLES À LA SIGNATURE (essai réel de JFD du 29/11, v0.24) — des points sur lesquels il faut refuser de signer passaient
+// au vert parce qu'une « réponse » avait été entendue (« on ne fournira pas les diagnostics »). Une réponse n'est pas une levée :
+//   1) chaque fermeture porte une ISSUE : "leve" (la difficulté disparaît), "maintenu" (la réponse confirme ou aggrave la difficulté) ;
+//      à défaut, « incertain ». Seule une issue "leve" fait passer un point au vert ;
+//   2) garde du serveur, quoi que dise le modèle : sur un point sensible, une réponse négative (refus, absence, « pas grave ») ne vaut
+//      jamais levée ; une question n'est jamais une réponse ;
+//   3) gravité "bloquante" : un point qui, en l'état, impose de refuser de signer ; la page l'affiche en rouge, il ne passe jamais au
+//      vert de lui-même et le compteur dit « ne pas signer » ;
+//   4) un élément de documentation qui ne fait que dire que les extraits sont hors sujet est écarté.
+// (historique) v0.24 (29/11/2026) :
 // v0.24 : SUIVI DES POINTS (demande JFD du 29/11) — à la fin de l'échange, toutes les remarques doivent être passées au vert et fermées.
 //   1) chaque élément porte une GRAVITÉ (« haute » = point sensible, mis en avant par la page) et la QUESTION à poser pour le fermer ;
 //   2) FERMETURES : la page envoie les points encore ouverts ; quand ce qui vient d'être dit, ou la page affichée à l'écran, répond
@@ -143,14 +153,20 @@ PAGE AFFICHÉE À L'ÉCRAN (quand elle t'est fournie) : c'est le texte de l'acte
 - Ne commente ni la mise en page ni les fautes de frappe sans portée.
 
 SUIVI DES POINTS. Chaque élément est un POINT que le notaire doit fermer avant la fin de l'échange. Pour chacun :
-- « gravite » : "haute" pour un point SENSIBLE — ce qui peut faire échouer l'acte, engager la responsabilité du notaire ou coûter cher à son client (prix, superficie, capacité et pouvoirs, condition suspensive, délai légal, sûreté, servitude, urbanisme, fiscalité, pièce obligatoire manquante, contradiction avec le projet d'acte) ; "moyenne" pour un point à régler sans urgence ; "basse" pour une précision. Réserve "haute" à ce qui le mérite : si tout est sensible, rien ne l'est.
+- « gravite » : "bloquante" pour un OBSTACLE À LA SIGNATURE — ce qui, EN L'ÉTAT de ce qui vient d'être dit ou affiché, impose au notaire de refuser de signer : une pièce, une mention ou une formalité que la loi impose et qu'on annonce absente ou qu'on refuse de fournir ; une partie sans capacité ou sans pouvoir ; un désaccord non levé sur la chose, le prix ou l'identité des parties ; une opération contraire à une règle impérative. Ne l'emploie que si l'obstacle est affirmé, pas seulement possible. "haute" pour un point SENSIBLE — ce qui peut faire échouer l'acte, engager la responsabilité du notaire ou coûter cher à son client (prix, superficie, capacité et pouvoirs, condition suspensive, délai légal, sûreté, servitude, urbanisme, fiscalité, pièce obligatoire manquante, contradiction avec le projet d'acte) ; "moyenne" pour un point à régler sans urgence ; "basse" pour une précision. Réserve "haute" à ce qui le mérite : si tout est sensible, rien ne l'est.
 - « question » : LA question à poser, mot pour mot, ou la pièce à réclamer, pour FERMER le point (une phrase courte, que le notaire peut lire à voix haute). Vide pour un "confirme".
 
-POINTS ENCORE OUVERTS (quand ils te sont fournis, chacun avec son identifiant) : si ce qui VIENT d'être dit, ou la page affichée à l'écran, RÉPOND à l'un de ces points — la question a reçu sa réponse, la pièce est annoncée ou montrée, le chiffre est précisé, l'écart est levé ou reconnu —, signale-le dans « fermetures » : l'identifiant du point, la réponse entendue ou lue en une phrase (au plus près des mots employés), et la source ("parole" ou "ecran"). N'en signale que si la réponse est réelle et précise : une allusion, un « on verra » ou un changement de sujet ne ferment rien. Un point fermé par une réponse ne donne pas lieu à un nouvel élément, sauf si la réponse ouvre elle-même une difficulté nouvelle.
+POINTS ENCORE OUVERTS (quand ils te sont fournis, chacun avec son identifiant) : si ce qui VIENT d'être dit, ou la page affichée à l'écran, RÉPOND à l'un de ces points — la question a reçu sa réponse, la pièce est annoncée ou montrée, le chiffre est précisé, l'écart est levé ou reconnu —, signale-le dans « fermetures » : l'identifiant du point, la réponse entendue ou lue en une phrase (au plus près des mots employés), la source ("parole" ou "ecran") et l'ISSUE :
+- "leve" : la réponse fait DISPARAÎTRE la difficulté — la pièce est fournie ou montrée, le chiffre est justifié, l'écart est corrigé, la règle est respectée ;
+- "maintenu" : la réponse CONFIRME ou AGGRAVE la difficulté — on refuse de fournir la pièce, on reconnaît l'écart sans le corriger, on passe outre (« ce n'est pas grave », « on signera quand même », « on fera sans »). Une réponse n'est pas une levée : « on ne fournira pas les diagnostics » répond au point des diagnostics et le MAINTIENT.
+Dans le doute, "maintenu". Une QUESTION posée par un participant n'est jamais une réponse. Une même phrase ne répond qu'au point dont elle parle : ne l'attache pas à plusieurs points. Une allusion, un « on verra » ou un changement de sujet ne donnent lieu à aucune fermeture. Un point levé ne donne pas lieu à un nouvel élément ; un point maintenu non plus (il est déjà affiché), sauf fait nouveau.
 
 Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises :
-{"elements":[{"type":"projet","verdict":"contredit","gravite":"haute","texte":"…","question":"…","repere":"…","piece":"…","extrait":"…","article":""}],"fermetures":[{"id":"p3","reponse":"…","source":"parole"}]}
+{"elements":[{"type":"projet","verdict":"contredit","gravite":"haute","texte":"…","question":"…","repere":"…","piece":"…","extrait":"…","article":""}],"fermetures":[{"id":"p3","reponse":"…","source":"parole","issue":"leve"}]}
 Au plus six éléments, et au plus deux du même type. S'il n'y a rien d'utile : {"elements":[],"fermetures":[]}`;
+
+// v0.25 — tournures qui, dans une réponse à un point sensible, interdisent d'y voir une levée
+const REFUS = /\b(ne|n'|pas|sans|aucun|aucune|jamais|refus\w*|impossible|tant pis|quand même|quand meme|on verra|plus tard|peu importe|inutile|dispens\w*)\b|pas grave|pas un problème|pas de problème/;
 
 // v0.24 — préparation du rendez-vous : les points sensibles du dossier et leurs questions, avant que la réunion commence
 const CONSIGNES_PREPA = `Tu prépares, pour un notaire de FIDAL Notaires, un rendez-vous qui n'a pas encore commencé. Tu disposes du type d'acte, de la situation du rendez-vous, de ce que le notaire veut surveiller et, quand elles sont jointes, des pièces du dossier (leur nom commence par le sous-dossier : « Projet d'acte / … », « Copropriété / … »).
@@ -159,7 +175,7 @@ Ton rôle : dresser la liste des POINTS À FERMER pendant ce rendez-vous, les pl
 Pour chaque point :
 - « type » : "projet" (le point naît d'un passage du projet d'acte), "dossier" (d'une autre pièce), "loi" (d'une règle de droit), "vigilance" (point de vigilance notariale sans pièce à l'appui) ;
 - « verdict » : "contredit" si deux pièces se contredisent entre elles, "a_verifier" si un point est incertain, incomplet ou absent des pièces, "question" si c'est une information à obtenir ;
-- « gravite » : "haute" pour ce qui peut faire échouer l'acte, engager la responsabilité du notaire ou coûter cher à son client ; "moyenne" ; "basse". Réserve "haute" à ce qui le mérite ;
+- « gravite » : "bloquante" quand les pièces montrent, en l'état, un obstacle à la signature (pièce ou mention imposée par la loi et absente, défaut de capacité ou de pouvoir, contradiction non résolue sur la chose, le prix ou les parties) ; "haute" pour ce qui peut faire échouer l'acte, engager la responsabilité du notaire ou coûter cher à son client ; "moyenne" ; "basse". Réserve "bloquante" et "haute" à ce qui le mérite ;
 - « texte » : le point, en une ou deux phrases courtes ;
 - « question » : la question à poser, mot pour mot, ou la pièce à réclamer (une phrase courte) ;
 - « repere » : l'article ou le titre de l'acte concerné, s'il y en a un ; « piece » : le nom exact de la pièce (avec « p. N » quand un repère « [page N] » la donne) ; « extrait » : un passage recopié mot pour mot, deux lignes au plus ; « article » : seulement si tu es certain du numéro et du contenu, sinon vide.
@@ -223,7 +239,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.24", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.25", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -240,7 +256,7 @@ module.exports = async function handler(req, res) {
   if (!corps || (!prepa && !nouvelles.length && !(ecran && ecran.nouvelle))) { res.status(400).json({ erreur: "Aucune phrase ni page à commenter." }); return; }
   // v0.24 : les points encore ouverts, que ce qui vient d'être dit peut fermer
   const ouverts = (Array.isArray(corps.ouverts) ? corps.ouverts : []).filter((o) => o && /^p\d{1,5}$/.test(String(o.id)) && o.texte).slice(-25)
-    .map((o) => ({ id: String(o.id), texte: String(o.texte).slice(0, 220), question: String(o.question || "").slice(0, 160) }));
+    .map((o) => ({ id: String(o.id), texte: String(o.texte).slice(0, 220), question: String(o.question || "").slice(0, 160), sensible: o.g === "haute" || o.g === "bloquante" }));
 
   const pieces = (Array.isArray(corps.pieces) ? corps.pieces : []).filter((p) => p && p.texte);
   let total = 0;
@@ -295,7 +311,7 @@ module.exports = async function handler(req, res) {
       + (situation ? "\n\nSITUATION DU RENDEZ-VOUS : " + SITUATIONS[situation].nom + ".\n" + SITUATIONS[situation].consigne : "")
       + "\n\nCOMMENTAIRES DÉJÀ DONNÉS (ne pas répéter) :\n" + (deja || "(aucun)")
       + (prepa ? "\n\nLe rendez-vous n'a pas commencé : dresse la liste des points à fermer."
-        : (ouverts.length ? "\n\nPOINTS ENCORE OUVERTS (à fermer si ce qui vient d'être dit ou la page affichée y répond) :\n" + ouverts.map((o) => "- [" + o.id + "] " + o.texte + (o.question ? " — question : " + o.question : "")).join("\n") : "")
+        : (ouverts.length ? "\n\nPOINTS ENCORE OUVERTS (à fermer si ce qui vient d'être dit ou la page affichée y répond) :\n" + ouverts.map((o) => "- [" + o.id + "] " + (o.sensible ? "(SENSIBLE) " : "") + o.texte + (o.question ? " — question : " + o.question : "")).join("\n") : "")
         + "\n\nFIL RÉCENT DE LA CONVERSATION :\n" + (lignes(corps.fil) || "(début de réunion)")
         + "\n\nCE QUI VIENT D'ÊTRE DIT (à commenter s'il y a lieu) :\n" + (lignes(nouvelles) || "(rien de nouveau)"))
   });
@@ -357,7 +373,11 @@ module.exports = async function handler(req, res) {
       const vus = new Set();
       fermetures = (Array.isArray(o.fermetures) ? o.fermetures : [])
         .filter((f) => f && ouverts.some((x) => x.id === String(f.id)) && String(f.reponse || "").trim() && !vus.has(String(f.id)) && vus.add(String(f.id)))
-        .map((f) => ({ id: String(f.id), reponse: String(f.reponse).trim().slice(0, 300), source: f.source === "ecran" ? "ecran" : "parole" }));
+        .map((f) => ({ id: String(f.id), reponse: String(f.reponse).trim().slice(0, 300), source: f.source === "ecran" ? "ecran" : "parole",
+          issue: f.issue === "leve" ? "leve" : f.issue === "maintenu" ? "maintenu" : "incertain" }))
+        // v0.25 : une question n'est pas une réponse ; sur un point sensible, une réponse négative ne vaut jamais levée
+        .filter((f) => !/\?\s*$/.test(f.reponse) && !/^\s*(est-ce qu|est ce qu|qu'est-ce|pourquoi|comment|combien)\b/i.test(f.reponse));
+      fermetures.forEach((f) => { const pt = ouverts.find((x) => x.id === f.id); if (f.issue === "leve" && pt && pt.sensible && REFUS.test(" " + f.reponse.toLowerCase() + " ")) f.issue = "incertain"; });
     } catch (e) { bruts = elementsComplets(texte); recuperes = bruts.length > 0; }   // réponse coupée ou entourée de texte : on sauve ce qui est entier
     elements = bruts
       .filter((c) => c && c.texte)
@@ -365,7 +385,7 @@ module.exports = async function handler(req, res) {
         type: TYPES.includes(c.type) ? c.type : "vigilance",
         verdict: VERDICTS.includes(c.verdict) ? c.verdict : "a_verifier",
         texte: String(c.texte).slice(0, 600),
-        gravite: ["haute", "moyenne", "basse"].includes(c.gravite) ? c.gravite : "moyenne",
+        gravite: ["bloquante", "haute", "moyenne", "basse"].includes(c.gravite) ? c.gravite : "moyenne",
         question: String(c.question || "").slice(0, 240),
         repere: String(c.repere || "").slice(0, 160),
         piece: String(c.piece || "").slice(0, 240),
@@ -374,6 +394,8 @@ module.exports = async function handler(req, res) {
       }));
     // v0.17 : pas d'élément « documentation » sans documentation jointe, ni sans extrait ou sans titre
     elements = elements.filter((c) => c.type !== "doc" || (docs.length && c.extrait && c.piece));
+    // v0.25 : la documentation hors sujet se tait ; un élément qui ne fait que le constater est écarté
+    elements = elements.filter((c) => !(c.type === "doc" && /aucun(e)?\b[^.]{0,60}\b(ne se rapporte|ne concerne|ne traite|ne porte)|hors sujet|sans rapport/i.test(c.texte)));
     // v0.14 : en signature, seuls les écarts passent (ni confirmation ni question), quoi que réponde le modèle
     if (prepa) elements = elements.filter((c) => c.verdict !== "confirme");
     if (situation === "signature" && !prepa) elements = elements.filter((c) => c.verdict === "contredit" || c.verdict === "a_verifier");
@@ -410,7 +432,7 @@ module.exports = async function handler(req, res) {
   const blocsReflexion = (d.content || []).filter((b) => b.type === "thinking" || b.type === "redacted_thinking").length;
   console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères"
     + " ; réflexion " + (reflexionCoupee ? "coupée" : "NON coupée") + ", " + blocsReflexion + " bloc(s)" + (recuperes ? ", éléments récupérés un à un" : ""));
-  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s) ; " + ouverts.length + " point(s) ouvert(s) envoyé(s), " + fermetures.length + " fermeture(s)" + (prepa ? " ; PRÉPARATION" : ""));
+  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s) ; " + ouverts.length + " point(s) ouvert(s) envoyé(s), " + fermetures.length + " réponse(s) dont " + fermetures.filter((f) => f.issue === "leve").length + " levée(s) et " + fermetures.filter((f) => f.issue === "maintenu").length + " maintenue(s), " + elements.filter((c) => c.gravite === "bloquante").length + " obstacle(s)" + (prepa ? " ; PRÉPARATION" : ""));
   res.status(200).json({
     elements,
     commentaires,
