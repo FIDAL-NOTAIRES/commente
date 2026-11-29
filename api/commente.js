@@ -1,4 +1,12 @@
-// COMMENTE — v0.23 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.24 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.24 : SUIVI DES POINTS (demande JFD du 29/11) — à la fin de l'échange, toutes les remarques doivent être passées au vert et fermées.
+//   1) chaque élément porte une GRAVITÉ (« haute » = point sensible, mis en avant par la page) et la QUESTION à poser pour le fermer ;
+//   2) FERMETURES : la page envoie les points encore ouverts ; quand ce qui vient d'être dit, ou la page affichée à l'écran, répond
+//      à l'un d'eux, le modèle le signale avec la réponse entendue ; la page le passe au vert, le notaire le ferme d'un clic ;
+//   3) mode « preparation » : AVANT le rendez-vous, à partir du type d'acte, de la situation et des pièces jointes, la liste des
+//      points sensibles du dossier, chacun avec sa question (douze au plus). Ce mode n'est pas pressé : la réflexion du modèle y est
+//      laissée (elle est coupée pendant l'échange depuis la v0.22).
+// (historique) v0.23 (29/11/2026) :
 // v0.23 : REDITES. Essai réel du 29/11 (v0.22, délai revenu à 2 s) : 28 éléments en 45 secondes, dont la règle des 9 m² donnée
 // dix fois et la même question six fois ; le journal des alertes portait cinq fois la même alerte. La consigne ne suffit pas :
 //   1) le SERVEUR écarte lui-même les redites (api/_redites.js) : un élément dont les mots utiles se retrouvent pour moitié dans
@@ -134,9 +142,37 @@ PAGE AFFICHÉE À L'ÉCRAN (quand elle t'est fournie) : c'est le texte de l'acte
 - Un écart qui pourrait venir d'une simple erreur de lecture (un chiffre isolé, une lettre) est "a_verifier", sans l'affirmer.
 - Ne commente ni la mise en page ni les fautes de frappe sans portée.
 
+SUIVI DES POINTS. Chaque élément est un POINT que le notaire doit fermer avant la fin de l'échange. Pour chacun :
+- « gravite » : "haute" pour un point SENSIBLE — ce qui peut faire échouer l'acte, engager la responsabilité du notaire ou coûter cher à son client (prix, superficie, capacité et pouvoirs, condition suspensive, délai légal, sûreté, servitude, urbanisme, fiscalité, pièce obligatoire manquante, contradiction avec le projet d'acte) ; "moyenne" pour un point à régler sans urgence ; "basse" pour une précision. Réserve "haute" à ce qui le mérite : si tout est sensible, rien ne l'est.
+- « question » : LA question à poser, mot pour mot, ou la pièce à réclamer, pour FERMER le point (une phrase courte, que le notaire peut lire à voix haute). Vide pour un "confirme".
+
+POINTS ENCORE OUVERTS (quand ils te sont fournis, chacun avec son identifiant) : si ce qui VIENT d'être dit, ou la page affichée à l'écran, RÉPOND à l'un de ces points — la question a reçu sa réponse, la pièce est annoncée ou montrée, le chiffre est précisé, l'écart est levé ou reconnu —, signale-le dans « fermetures » : l'identifiant du point, la réponse entendue ou lue en une phrase (au plus près des mots employés), et la source ("parole" ou "ecran"). N'en signale que si la réponse est réelle et précise : une allusion, un « on verra » ou un changement de sujet ne ferment rien. Un point fermé par une réponse ne donne pas lieu à un nouvel élément, sauf si la réponse ouvre elle-même une difficulté nouvelle.
+
 Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises :
-{"elements":[{"type":"projet","verdict":"contredit","texte":"…","repere":"…","piece":"…","extrait":"…","article":""}]}
-Au plus six éléments, et au plus deux du même type. S'il n'y a rien d'utile : {"elements":[]}`;
+{"elements":[{"type":"projet","verdict":"contredit","gravite":"haute","texte":"…","question":"…","repere":"…","piece":"…","extrait":"…","article":""}],"fermetures":[{"id":"p3","reponse":"…","source":"parole"}]}
+Au plus six éléments, et au plus deux du même type. S'il n'y a rien d'utile : {"elements":[],"fermetures":[]}`;
+
+// v0.24 — préparation du rendez-vous : les points sensibles du dossier et leurs questions, avant que la réunion commence
+const CONSIGNES_PREPA = `Tu prépares, pour un notaire de FIDAL Notaires, un rendez-vous qui n'a pas encore commencé. Tu disposes du type d'acte, de la situation du rendez-vous, de ce que le notaire veut surveiller et, quand elles sont jointes, des pièces du dossier (leur nom commence par le sous-dossier : « Projet d'acte / … », « Copropriété / … »).
+Ton rôle : dresser la liste des POINTS À FERMER pendant ce rendez-vous, les plus sensibles d'abord, chacun avec LA question à poser pour le fermer. À la fin de l'échange, le notaire veut que tous ces points aient reçu une réponse.
+
+Pour chaque point :
+- « type » : "projet" (le point naît d'un passage du projet d'acte), "dossier" (d'une autre pièce), "loi" (d'une règle de droit), "vigilance" (point de vigilance notariale sans pièce à l'appui) ;
+- « verdict » : "contredit" si deux pièces se contredisent entre elles, "a_verifier" si un point est incertain, incomplet ou absent des pièces, "question" si c'est une information à obtenir ;
+- « gravite » : "haute" pour ce qui peut faire échouer l'acte, engager la responsabilité du notaire ou coûter cher à son client ; "moyenne" ; "basse". Réserve "haute" à ce qui le mérite ;
+- « texte » : le point, en une ou deux phrases courtes ;
+- « question » : la question à poser, mot pour mot, ou la pièce à réclamer (une phrase courte) ;
+- « repere » : l'article ou le titre de l'acte concerné, s'il y en a un ; « piece » : le nom exact de la pièce (avec « p. N » quand un repère « [page N] » la donne) ; « extrait » : un passage recopié mot pour mot, deux lignes au plus ; « article » : seulement si tu es certain du numéro et du contenu, sinon vide.
+
+Règles impératives :
+- Pars des PIÈCES quand il y en a : clauses inhabituelles, blancs à compléter, chiffres ou dates qui ne concordent pas d'une pièce à l'autre, pièces que l'acte suppose et qui ne sont pas jointes, conditions et délais à faire préciser. N'invente jamais le contenu d'une pièce.
+- Sans pièce, donne seulement les points que ce type d'acte impose de vérifier dans cette situation, et dis-le dans le texte (« à vérifier d'office »).
+- Tu cites le droit de mémoire : le notaire vérifiera. Dans le doute sur une règle, pose la question plutôt que d'affirmer.
+- Pas de doublon : un point par sujet. Français correct, aucun mot anglais. On parle de l'office ou de l'étude, jamais du cabinet.
+
+Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises :
+{"elements":[{"type":"projet","verdict":"a_verifier","gravite":"haute","texte":"…","question":"…","repere":"…","piece":"…","extrait":"…","article":""}]}
+Douze points au plus, les plus sensibles en premier.`;
 
 // v0.14 : consignes propres à la situation du rendez-vous, jointes au contexte (hors du bloc des pièces gardé en mémoire).
 const SITUATIONS = {
@@ -187,7 +223,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.23", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.24", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -200,7 +236,11 @@ module.exports = async function handler(req, res) {
   const ecran = corps && corps.ecran && typeof corps.ecran === "object" && String(corps.ecran.texte || "").trim()
     ? { h: String(corps.ecran.h || "").slice(0, 8), texte: String(corps.ecran.texte).slice(0, MAX_ECRAN), nouvelle: !!corps.ecran.nouvelle } : null;
   const nouvelles = corps && Array.isArray(corps.nouvelles) ? corps.nouvelles : [];
-  if (!corps || (!nouvelles.length && !(ecran && ecran.nouvelle))) { res.status(400).json({ erreur: "Aucune phrase ni page à commenter." }); return; }
+  const prepa = !!corps && corps.mode === "preparation";   // v0.24 : avant le rendez-vous, rien n'a encore été dit
+  if (!corps || (!prepa && !nouvelles.length && !(ecran && ecran.nouvelle))) { res.status(400).json({ erreur: "Aucune phrase ni page à commenter." }); return; }
+  // v0.24 : les points encore ouverts, que ce qui vient d'être dit peut fermer
+  const ouverts = (Array.isArray(corps.ouverts) ? corps.ouverts : []).filter((o) => o && /^p\d{1,5}$/.test(String(o.id)) && o.texte).slice(-25)
+    .map((o) => ({ id: String(o.id), texte: String(o.texte).slice(0, 220), question: String(o.question || "").slice(0, 160) }));
 
   const pieces = (Array.isArray(corps.pieces) ? corps.pieces : []).filter((p) => p && p.texte);
   let total = 0;
@@ -230,7 +270,7 @@ module.exports = async function handler(req, res) {
   const sqlDoc = base();
   const temoin = { branchee: !!sqlDoc, ms: 0, etat: sqlDoc ? "cherche" : "sans base" };
   const debutDoc = Date.now();
-  const attenteDoc = sqlDoc && propos.trim()
+  const attenteDoc = sqlDoc && propos.trim() && !prepa
     ? Promise.race([
         chercherDoc(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "", 4).then((l) => { temoin.etat = "faite"; return l; }, () => { temoin.etat = "erreur"; return []; }),
         new Promise((r) => setTimeout(() => { if (temoin.etat === "cherche") temoin.etat = "abandonnee"; r([]); }, DELAI_DOC_MS))
@@ -254,8 +294,10 @@ module.exports = async function handler(req, res) {
     text: "CONTEXTE DONNÉ PAR LE NOTAIRE : " + (String(corps.contexte || "").slice(0, 1500) || "(non précisé)")
       + (situation ? "\n\nSITUATION DU RENDEZ-VOUS : " + SITUATIONS[situation].nom + ".\n" + SITUATIONS[situation].consigne : "")
       + "\n\nCOMMENTAIRES DÉJÀ DONNÉS (ne pas répéter) :\n" + (deja || "(aucun)")
-      + "\n\nFIL RÉCENT DE LA CONVERSATION :\n" + (lignes(corps.fil) || "(début de réunion)")
-      + "\n\nCE QUI VIENT D'ÊTRE DIT (à commenter s'il y a lieu) :\n" + (lignes(nouvelles) || "(rien de nouveau)")
+      + (prepa ? "\n\nLe rendez-vous n'a pas commencé : dresse la liste des points à fermer."
+        : (ouverts.length ? "\n\nPOINTS ENCORE OUVERTS (à fermer si ce qui vient d'être dit ou la page affichée y répond) :\n" + ouverts.map((o) => "- [" + o.id + "] " + o.texte + (o.question ? " — question : " + o.question : "")).join("\n") : "")
+        + "\n\nFIL RÉCENT DE LA CONVERSATION :\n" + (lignes(corps.fil) || "(début de réunion)")
+        + "\n\nCE QUI VIENT D'ÊTRE DIT (à commenter s'il y a lieu) :\n" + (lignes(nouvelles) || "(rien de nouveau)"))
   });
   let totalDoc = 0;
   const trouves = await attenteDoc;
@@ -280,12 +322,13 @@ module.exports = async function handler(req, res) {
     const appel = (sansReflexion) => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify(Object.assign({ model: MODELE, max_tokens: 2000, system: CONSIGNES, messages: [{ role: "user", content: contenu }] },
+      body: JSON.stringify(Object.assign({ model: MODELE, max_tokens: prepa ? 4500 : 2000, system: prepa ? CONSIGNES_PREPA : CONSIGNES, messages: [{ role: "user", content: contenu }] },
         sansReflexion ? { thinking: { type: "disabled" } } : {}))
     });
-    r = await appel(true);
+    if (prepa) reflexionCoupee = false;
+    r = await appel(!prepa);
     d = await r.json().catch(() => ({}));
-    if (r.status === 400) {
+    if (r.status === 400 && reflexionCoupee) {
       console.log("réglage « sans réflexion » refusé par le service : appel rejoué sans lui");
       reflexionCoupee = false;
       r = await appel(false);
@@ -302,7 +345,7 @@ module.exports = async function handler(req, res) {
   const TYPES = ["projet", "dossier", "loi", "vigilance", "doc"], VERDICTS = ["confirme", "contredit", "a_verifier", "question"];
   let elements = [];
   const coupee = d.stop_reason === "max_tokens";
-  let recuperes = false, redites = 0;
+  let recuperes = false, redites = 0, fermetures = [];
   const cle = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(soit|ou|et) /, "");
   try {
     let bruts;
@@ -310,6 +353,11 @@ module.exports = async function handler(req, res) {
       const a = texte.indexOf("{"), b = texte.lastIndexOf("}");
       const o = JSON.parse(texte.slice(a, b + 1));
       bruts = Array.isArray(o.elements) ? o.elements : [];
+      // v0.24 : un point n'est fermé que s'il figurait parmi les points ouverts envoyés, une seule fois, avec une réponse
+      const vus = new Set();
+      fermetures = (Array.isArray(o.fermetures) ? o.fermetures : [])
+        .filter((f) => f && ouverts.some((x) => x.id === String(f.id)) && String(f.reponse || "").trim() && !vus.has(String(f.id)) && vus.add(String(f.id)))
+        .map((f) => ({ id: String(f.id), reponse: String(f.reponse).trim().slice(0, 300), source: f.source === "ecran" ? "ecran" : "parole" }));
     } catch (e) { bruts = elementsComplets(texte); recuperes = bruts.length > 0; }   // réponse coupée ou entourée de texte : on sauve ce qui est entier
     elements = bruts
       .filter((c) => c && c.texte)
@@ -317,6 +365,8 @@ module.exports = async function handler(req, res) {
         type: TYPES.includes(c.type) ? c.type : "vigilance",
         verdict: VERDICTS.includes(c.verdict) ? c.verdict : "a_verifier",
         texte: String(c.texte).slice(0, 600),
+        gravite: ["haute", "moyenne", "basse"].includes(c.gravite) ? c.gravite : "moyenne",
+        question: String(c.question || "").slice(0, 240),
         repere: String(c.repere || "").slice(0, 160),
         piece: String(c.piece || "").slice(0, 240),
         extrait: String(c.extrait || "").slice(0, 500),
@@ -325,7 +375,8 @@ module.exports = async function handler(req, res) {
     // v0.17 : pas d'élément « documentation » sans documentation jointe, ni sans extrait ou sans titre
     elements = elements.filter((c) => c.type !== "doc" || (docs.length && c.extrait && c.piece));
     // v0.14 : en signature, seuls les écarts passent (ni confirmation ni question), quoi que réponde le modèle
-    if (situation === "signature") elements = elements.filter((c) => c.verdict === "contredit" || c.verdict === "a_verifier");
+    if (prepa) elements = elements.filter((c) => c.verdict !== "confirme");
+    if (situation === "signature" && !prepa) elements = elements.filter((c) => c.verdict === "contredit" || c.verdict === "a_verifier");
     // v0.23 : un élément qui cite un document de la documentation est rangé « Documentation »
     const titresDoc = trouves.map((x) => cle(x.titre)).filter((t) => t.length >= 6);
     elements.forEach((c) => { if (c.type !== "doc" && c.extrait && c.piece && titresDoc.some((t) => cle(c.piece).startsWith(t))) c.type = "doc"; });
@@ -341,12 +392,14 @@ module.exports = async function handler(req, res) {
         extraitsVus.push(e); anciens.push(c.texte); return true;
       }
       if (redite(c.texte, anciens, c.type === "doc" ? 0.7 : c.verdict === "contredit" ? 0.66 : c.verdict === "question" ? 0.6 : 0.5)) return false;
-      anciens.push(c.texte); return true;
+      if (!prepa) anciens.push(c.texte);   // en préparation, les points d'une même liste ne s'écartent pas entre eux
+      return true;
     });
     redites = avant - elements.length;
     // au plus deux éléments par type, quatre tirés du dossier (projet, autres pièces, vigilance), six en tout
     const parType = {}; let duDossier = 0;
-    elements = elements.filter((c) => (parType[c.type] = (parType[c.type] || 0) + 1) <= 2)
+    if (prepa) elements = elements.slice(0, 12);
+    else elements = elements.filter((c) => (parType[c.type] = (parType[c.type] || 0) + 1) <= 2)
       .filter((c) => c.type === "loi" || c.type === "doc" || ++duDossier <= 4).slice(0, 6);
   } catch (e) { elements = []; }
   const commentaires = elements.map((c) => ({
@@ -357,13 +410,15 @@ module.exports = async function handler(req, res) {
   const blocsReflexion = (d.content || []).filter((b) => b.type === "thinking" || b.type === "redacted_thinking").length;
   console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères"
     + " ; réflexion " + (reflexionCoupee ? "coupée" : "NON coupée") + ", " + blocsReflexion + " bloc(s)" + (recuperes ? ", éléments récupérés un à un" : ""));
-  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s)");
+  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s) ; " + ouverts.length + " point(s) ouvert(s) envoyé(s), " + fermetures.length + " fermeture(s)" + (prepa ? " ; PRÉPARATION" : ""));
   res.status(200).json({
     elements,
     commentaires,
     situation,
     documentation: docs.length,
     redites,
+    fermetures,
+    preparation: prepa,
     reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0, reflexion: !reflexionCoupee || blocsReflexion > 0 },
     doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
     duree_ms: Date.now() - debut,
