@@ -1,4 +1,4 @@
-// COMMENTE — api/_base.js — la base de documentation de l'étude (v0.17, 28/11/2026)
+// COMMENTE — api/_base.js — la base de documentation de l'étude (v0.17, 28/11/2026) et l'historique des alertes (v0.26, 29/11/2026)
 //
 // La documentation de COMMENTE (doctrine, notes, articles) vit dans une base Neon À PART de celle de CARNET :
 // huit sites, huit réseaux — une base commune est le seul endroit que tous les postes atteignent.
@@ -68,4 +68,31 @@ async function chercherDoc(sql, propos, rayon, max) {
   return lignes.filter((l) => { const t = sansAccent(l.texte); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 4);
 }
 
-module.exports = { base, preparer, chercherDoc, motsUtiles, tableAbsente, RAYONS };
+// ---------- v0.26 : HISTORIQUE DES ALERTES (arbitrages JFD des 27 et 28/11/2026) ----------
+// En fin de séance, le notaire peut verser le journal des alertes : ce qui a été dit et l'alerte faite en réponse, avec le type
+// d'acte, le thème, la nature de l'alerte et la date. AUCUN NOM : ni client, ni confrère (la page masque et fait relire avant l'envoi).
+// L'historique devient une source : les alertes passées proches de ce qui se dit sont jointes à l'analyse.
+async function preparerAlertes(sql) {
+  await sql`CREATE TABLE IF NOT EXISTS alerte_passee (
+    id BIGSERIAL PRIMARY KEY, rayon TEXT NOT NULL, theme TEXT NOT NULL DEFAULT '', nature TEXT NOT NULL DEFAULT '', propos TEXT NOT NULL DEFAULT '',
+    alerte TEXT NOT NULL, issue TEXT NOT NULL DEFAULT '', versee_le TIMESTAMPTZ NOT NULL DEFAULT NOW(), versee_par TEXT NOT NULL DEFAULT '',
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('french', theme || ' ' || propos || ' ' || alerte)) STORED)`;
+  await sql`CREATE INDEX IF NOT EXISTS alerte_passee_tsv ON alerte_passee USING GIN (tsv)`;
+}
+// alertes passées qui se rapportent à ce qui vient d'être dit ; celles du même type d'acte passent devant ; même exigence de mots communs
+async function chercherAlertes(sql, propos, rayon, max) {
+  const mots = motsUtiles(propos, 40);
+  if (mots.length < 3) return [];
+  const requete = mots.join(" | "), r = RAYONS[rayon] ? rayon : "";
+  let lignes;
+  try {
+    lignes = await sql`SELECT a.id, a.rayon, a.theme, a.nature, a.propos, a.alerte, a.issue, a.versee_le
+      FROM alerte_passee a, to_tsquery('french', ${requete}) q WHERE a.tsv @@ q
+      ORDER BY ts_rank_cd(a.tsv, q) * (CASE WHEN a.rayon = ${r} THEN 2 ELSE 1 END) DESC LIMIT 12`;
+  } catch (e) { if (tableAbsente(e)) return []; throw e; }
+  const racines = mots.map((m) => sansAccent(m).slice(0, 6));
+  const seuil = mots.length >= 16 ? 5 : mots.length >= 9 ? 4 : 3;
+  return lignes.filter((l) => { const t = sansAccent(l.theme + " " + l.propos + " " + l.alerte); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 2);
+}
+
+module.exports = { base, preparer, chercherDoc, preparerAlertes, chercherAlertes, motsUtiles, tableAbsente, RAYONS };
