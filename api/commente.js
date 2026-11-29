@@ -1,4 +1,9 @@
-// COMMENTE — v0.25 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.26 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.26 : 1) CAS DE REFUS DE SIGNER — la page envoie la liste retenue par le notaire pour le type d'acte (la « tolérance ») ; un point
+//   est « bloquant » dès que l'un de ces cas est établi ; 2) HISTORIQUE DES ALERTES en nouvelle source — les alertes passées de l'étude
+//   proches de ce qui se dit sont jointes (deux au plus, voir api/_base.js et api/alertes.js) et peuvent donner un élément de type
+//   "histo" (« déjà rencontré »). Les deux valent aussi pour la préparation du rendez-vous.
+// (historique) v0.25 (29/11/2026) :
 // v0.25 : OBSTACLES À LA SIGNATURE (essai réel de JFD du 29/11, v0.24) — des points sur lesquels il faut refuser de signer passaient
 // au vert parce qu'une « réponse » avait été entendue (« on ne fournira pas les diagnostics »). Une réponse n'est pas une levée :
 //   1) chaque fermeture porte une ISSUE : "leve" (la difficulté disparaît), "maintenu" (la réponse confirme ou aggrave la difficulté) ;
@@ -93,7 +98,7 @@
 // sans connexion valide ou sans droit sur COMMENTE, elle refuse et la clé d'analyse n'est jamais sollicitée.
 
 const { verifierPersonne } = require("./_acces.js");
-const { base, chercherDoc, RAYONS } = require("./_base.js");
+const { base, chercherDoc, chercherAlertes, RAYONS } = require("./_base.js");
 const { redite } = require("./_redites.js");
 
 const MODELE = process.env.COMMENTE_MODELE || "claude-haiku-5-5";
@@ -114,7 +119,7 @@ Quatre types d'élément (« type ») :
 - "dossier" : un élément d'une autre pièce du dossier ;
 - "loi" : un article de loi ou une règle de droit applicable ;
 - "vigilance" : un point de vigilance notariale ou une question à poser, sans pièce à l'appui.
-Un cinquième type, "doc", n'existe que si un bloc DOCUMENTATION DE L'ÉTUDE t'est fourni (voir plus bas).
+Un cinquième type, "doc", n'existe que si un bloc DOCUMENTATION DE L'ÉTUDE t'est fourni (voir plus bas). Un sixième, "histo", n'existe que si un bloc HISTORIQUE DES ALERTES DE L'ÉTUDE t'est fourni.
 
 Quatre appréciations (« verdict ») :
 - "confirme" : la pièce ou le texte dit la même chose que ce qui vient d'être dit ;
@@ -145,6 +150,12 @@ DOCUMENTATION DE L'ÉTUDE (quand elle t'est fournie) : extraits de doctrine, de 
 - Quand un extrait confirme ou contredit une règle que tu as déjà citée de mémoire (voir les commentaires déjà donnés), donne-le UNE fois : c'est la source qui manquait. Un extrait déjà donné n'est jamais redonné.
 - N'attribue pas un extrait à un texte que l'extrait ne nomme pas : la documentation réunit plusieurs textes (décret, règlement sanitaire, circulaire) ; si tu ne sais pas duquel vient l'extrait, laisse « article » vide.
 - Un extrait qui ne se rapporte pas vraiment au point débattu est ignoré EN SILENCE : n'en parle pas, n'explique pas pourquoi tu l'écartes. La plupart du temps, la documentation jointe ne donnera lieu à aucun élément. Sans bloc de documentation, n'utilise jamais le type "doc".
+
+HISTORIQUE DES ALERTES DE L'ÉTUDE (quand il t'est fourni) : des alertes relevées lors de rendez-vous passés, sans aucun nom, choisies automatiquement d'après ce qui vient d'être dit. Elles ne prouvent rien sur le dossier en cours.
+- Si la MÊME difficulté se présente aujourd'hui (même clause, même manœuvre, même oubli), donne UN élément de type "histo" : « texte » = « Déjà rencontré : » suivi de ce qu'il faut en retenir pour aujourd'hui, en une phrase ; « piece » = « Historique des alertes » suivi de la date ; « extrait » = l'alerte passée, recopiée ; « question » = la question à poser aujourd'hui. Un seul au plus par réponse.
+- Une alerte passée qui ne correspond pas à ce qui se dit est ignorée en silence.
+
+CAS DE REFUS DE SIGNER (quand la liste t'est fournie) : c'est la liste arrêtée par le notaire pour ce type d'acte. Dès que l'un de ces cas est ÉTABLI par ce qui est dit, affiché ou par les pièces, le point est de gravité "bloquante" et son texte nomme le cas. Un cas seulement possible reste "haute", avec la question qui permet de le trancher. En dehors de la liste, n'emploie "bloquante" que pour un obstacle manifeste.
 
 PAGE AFFICHÉE À L'ÉCRAN (quand elle t'est fournie) : c'est le texte de l'acte ou du document que les participants font défiler dans la visio, lu automatiquement à l'écran. Cette lecture peut contenir des erreurs de caractères (lettres ou chiffres mal reconnus, coupures de lignes).
 - Compare-la aux pièces, en particulier au projet d'acte reçu : signale toute clause ajoutée, supprimée ou modifiée, tout chiffre, date, nom ou condition qui diffère ("contredit").
@@ -184,6 +195,8 @@ Règles impératives :
 - Pars des PIÈCES quand il y en a : clauses inhabituelles, blancs à compléter, chiffres ou dates qui ne concordent pas d'une pièce à l'autre, pièces que l'acte suppose et qui ne sont pas jointes, conditions et délais à faire préciser. N'invente jamais le contenu d'une pièce.
 - Sans pièce, donne seulement les points que ce type d'acte impose de vérifier dans cette situation, et dis-le dans le texte (« à vérifier d'office »).
 - Tu cites le droit de mémoire : le notaire vérifiera. Dans le doute sur une règle, pose la question plutôt que d'affirmer.
+- Si une liste CAS DE REFUS DE SIGNER t'est fournie, passe-la en revue : pour chaque cas que les pièces établissent, un point "bloquante" ; pour chaque cas que les pièces ne permettent pas d'écarter, un point "haute" avec la question qui le tranche.
+- Si un bloc HISTORIQUE DES ALERTES DE L'ÉTUDE t'est fourni, tu peux en tirer des points à vérifier (« Déjà rencontré : … »), de type "vigilance".
 - Pas de doublon : un point par sujet. Français correct, aucun mot anglais. On parle de l'office ou de l'étude, jamais du cabinet.
 
 Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises :
@@ -239,7 +252,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.25", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.26", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -292,6 +305,13 @@ module.exports = async function handler(req, res) {
         new Promise((r) => setTimeout(() => { if (temoin.etat === "cherche") temoin.etat = "abandonnee"; r([]); }, DELAI_DOC_MS))
       ]).then((l) => { temoin.ms = Date.now() - debutDoc; return l; })
     : Promise.resolve([]);
+  // v0.26 : l'historique des alertes, cherché en même temps (en préparation : d'après le contexte donné par le notaire)
+  const proposHisto = prepa ? String(corps.contexte || "").slice(0, 1500) : propos;
+  const attenteHisto = sqlDoc && proposHisto.trim()
+    ? Promise.race([chercherAlertes(sqlDoc, proposHisto, RAYONS[corps.rayon] ? corps.rayon : "", prepa ? 6 : 2).catch(() => []), new Promise((r) => setTimeout(() => r([]), DELAI_DOC_MS))])
+    : Promise.resolve([]);
+  // v0.26 : les cas de refus de signer retenus par le notaire pour ce type d'acte
+  const refus = (Array.isArray(corps.refus) ? corps.refus : []).map((t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 220)).filter((t) => t.length >= 4).slice(0, 20);
   const contenu = [];
   contenu.push({
     type: "text",
@@ -309,6 +329,7 @@ module.exports = async function handler(req, res) {
     type: "text",
     text: "CONTEXTE DONNÉ PAR LE NOTAIRE : " + (String(corps.contexte || "").slice(0, 1500) || "(non précisé)")
       + (situation ? "\n\nSITUATION DU RENDEZ-VOUS : " + SITUATIONS[situation].nom + ".\n" + SITUATIONS[situation].consigne : "")
+      + (refus.length ? "\n\nCAS DE REFUS DE SIGNER (liste arrêtée par le notaire pour ce type d'acte) :\n" + refus.map((t) => "- " + t).join("\n") : "")
       + "\n\nCOMMENTAIRES DÉJÀ DONNÉS (ne pas répéter) :\n" + (deja || "(aucun)")
       + (prepa ? "\n\nLe rendez-vous n'a pas commencé : dresse la liste des points à fermer."
         : (ouverts.length ? "\n\nPOINTS ENCORE OUVERTS (à fermer si ce qui vient d'être dit ou la page affichée y répond) :\n" + ouverts.map((o) => "- [" + o.id + "] " + (o.sensible ? "(SENSIBLE) " : "") + o.texte + (o.question ? " — question : " + o.question : "")).join("\n") : "")
@@ -322,6 +343,9 @@ module.exports = async function handler(req, res) {
     return t ? `<document titre="${String(d.titre || "").slice(0, 240).replace(/"/g, "'")}" rayon="${RAYONS[d.rayon] || ""}"${Number(d.page) > 0 ? ` page="${Number(d.page)}"` : ""}>\n${t}\n</document>` : "";
   }).filter(Boolean);
   if (docs.length) contenu.push({ type: "text", text: "DOCUMENTATION DE L'ÉTUDE (extraits choisis automatiquement d'après ce qui vient d'être dit) :\n\n" + docs.join("\n\n") });
+  const passees = await attenteHisto;
+  const histo = passees.map((a) => `<alerte date="${new Date(a.versee_le).toLocaleDateString("fr-FR")}" acte="${RAYONS[a.rayon] || ""}"${a.theme ? ` theme="${String(a.theme).slice(0, 160).replace(/"/g, "'")}"` : ""}${a.issue === "signe" ? ' suite="acte signé"' : a.issue === "non_signe" ? ' suite="acte non signé"' : ""}>\n${a.propos ? "Ce qui avait été dit : " + String(a.propos).slice(0, 400) + "\n" : ""}Alerte : ${String(a.alerte).slice(0, 600)}\n</alerte>`);
+  if (histo.length) contenu.push({ type: "text", text: "HISTORIQUE DES ALERTES DE L'ÉTUDE (rendez-vous passés, sans aucun nom ; choisies automatiquement) :\n\n" + histo.join("\n\n") });
   if (ecran) {
     contenu.push({
       type: "text",
@@ -358,7 +382,7 @@ module.exports = async function handler(req, res) {
     res.status(502).json({ erreur: "Analyse refusée : " + m }); return;
   }
   const texte = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").replace(/```json|```/g, "").trim();
-  const TYPES = ["projet", "dossier", "loi", "vigilance", "doc"], VERDICTS = ["confirme", "contredit", "a_verifier", "question"];
+  const TYPES = ["projet", "dossier", "loi", "vigilance", "doc", "histo"], VERDICTS = ["confirme", "contredit", "a_verifier", "question"];
   let elements = [];
   const coupee = d.stop_reason === "max_tokens";
   let recuperes = false, redites = 0, fermetures = [];
@@ -394,6 +418,8 @@ module.exports = async function handler(req, res) {
       }));
     // v0.17 : pas d'élément « documentation » sans documentation jointe, ni sans extrait ou sans titre
     elements = elements.filter((c) => c.type !== "doc" || (docs.length && c.extrait && c.piece));
+    // v0.26 : pas d'élément « historique » sans historique joint ; un seul par réponse
+    let nHisto = 0; elements = elements.filter((c) => c.type !== "histo" || (histo.length && ++nHisto <= 1));
     // v0.25 : la documentation hors sujet se tait ; un élément qui ne fait que le constater est écarté
     elements = elements.filter((c) => !(c.type === "doc" && /aucun(e)?\b[^.]{0,60}\b(ne se rapporte|ne concerne|ne traite|ne porte)|hors sujet|sans rapport/i.test(c.texte)));
     // v0.14 : en signature, seuls les écarts passent (ni confirmation ni question), quoi que réponde le modèle
@@ -422,7 +448,7 @@ module.exports = async function handler(req, res) {
     const parType = {}; let duDossier = 0;
     if (prepa) elements = elements.slice(0, 12);
     else elements = elements.filter((c) => (parType[c.type] = (parType[c.type] || 0) + 1) <= 2)
-      .filter((c) => c.type === "loi" || c.type === "doc" || ++duDossier <= 4).slice(0, 6);
+      .filter((c) => c.type === "loi" || c.type === "doc" || c.type === "histo" || ++duDossier <= 4).slice(0, 6);
   } catch (e) { elements = []; }
   const commentaires = elements.map((c) => ({
     nature: c.verdict === "contredit" ? "alerte" : c.verdict === "question" ? "question" : "precision",
@@ -432,7 +458,7 @@ module.exports = async function handler(req, res) {
   const blocsReflexion = (d.content || []).filter((b) => b.type === "thinking" || b.type === "redacted_thinking").length;
   console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères"
     + " ; réflexion " + (reflexionCoupee ? "coupée" : "NON coupée") + ", " + blocsReflexion + " bloc(s)" + (recuperes ? ", éléments récupérés un à un" : ""));
-  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s) ; " + ouverts.length + " point(s) ouvert(s) envoyé(s), " + fermetures.length + " réponse(s) dont " + fermetures.filter((f) => f.issue === "leve").length + " levée(s) et " + fermetures.filter((f) => f.issue === "maintenu").length + " maintenue(s), " + elements.filter((c) => c.gravite === "bloquante").length + " obstacle(s)" + (prepa ? " ; PRÉPARATION" : ""));
+  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s) ; " + ouverts.length + " point(s) ouvert(s) envoyé(s), " + fermetures.length + " réponse(s) dont " + fermetures.filter((f) => f.issue === "leve").length + " levée(s) et " + fermetures.filter((f) => f.issue === "maintenu").length + " maintenue(s), " + elements.filter((c) => c.gravite === "bloquante").length + " obstacle(s)" + " ; " + histo.length + " alerte(s) passée(s) jointe(s), " + refus.length + " cas de refus" + (prepa ? " ; PRÉPARATION" : ""));
   res.status(200).json({
     elements,
     commentaires,
@@ -441,6 +467,7 @@ module.exports = async function handler(req, res) {
     redites,
     fermetures,
     preparation: prepa,
+    historique: histo.length,
     reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0, reflexion: !reflexionCoupee || blocsReflexion > 0 },
     doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
     duree_ms: Date.now() - debut,
