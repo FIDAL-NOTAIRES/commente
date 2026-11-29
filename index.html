@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COMMENTE — FIDAL Notaires</title>
-<!-- COMMENTE v0.24 (29/11/2026, demande JFD : SUIVI DES POINTS — les points sensibles sont mis en avant, chacun porte la question à poser pour le fermer ; avant le rendez-vous, « Préparer les points à fermer » dresse la liste à partir du dossier ; quand ce qui se dit ou s'affiche répond à un point, il passe au vert et se ferme d'un clic ; un compteur en haut de page suit ce qui reste ouvert, le but étant que tout soit fermé à la fin) ; v0.23 (29/11/2026, après l'essai réel de 7 h 46 : la page envoie au serveur les extraits déjà donnés, pour qu'il écarte les redites ; le nom du compte rendu porte l'heure du poste) ; v0.20 (29/11/2026, après deux essais réels sans élément « Documentation » : un TÉMOIN en tête de la colonne Articles dit, à chaque analyse, combien de passages de la documentation ont été joints, de quels documents, en combien de temps, et combien l'analyse en a retenu) ; v0.18 (29/11/2026, demande JFD : un cinquième de la documentation est SCANNÉ — au versement, les pages sans texte d'un PDF sont lues sur le poste par reconnaissance de caractères, trois de front, avec l'avancement affiché ; le document versé le signale) ; v0.17.1 (29/11/2026, sur capture de JFD : une fois le mot de passe de versement accepté, le champ du mot de passe disparaît bien — il restait affiché au-dessus de la zone de dépôt) ; v0.17 (28/11/2026 nuit, arbitrages JFD des 27 et 28/11 : DOCUMENTATION DE L'ÉTUDE dans une base commune aux huit sites — rayons aux intitulés des types d'acte ; versement par glissé-déposé réservé à l'administrateur général (connexion CARNET et mot de passe de versement) ; à chaque analyse, les passages de la documentation qui se rapportent à ce qui se dit sont joints, et ressortent dans la colonne Articles, étiquetés « Documentation », avec l'extrait, le document et la page. Remplace la v0.13, jamais chargée) ; v0.16 (28/11/2026 nuit, arbitrages JFD du 28/11 midi : VUE DE SÉANCE — à l'écoute, le dossier se replie, le haut se réduit et la page passe en plein écran ; au centre, le DERNIER PROJET adressé, qui suit ce qui défile à l'écran de la visio (ou, à défaut, ce qui se dit) et où tout mot changé, ajouté ou disparu est signalé ; les passages du projet Word encore annotés (commentaire, modification suivie, surlignage) changent de couleur ; de part et d'autre, une zone par source) ; v0.15 (28/11/2026 soir, arbitrage JFD du 27/11 : JOURNAL DES ALERTES dans le compte rendu de séance produit sur le poste — en tête, chaque alerte (ce qui contredit ce qui se dit) avec l'heure, ce qui a été dit, l'alerte, le passage de l'acte visé, la pièce et l'extrait ; rien n'est envoyé nulle part) ; v0.14 (28/11/2026 soir, arbitrages JFD des 27 et 28/11 : PRÉ-CHOIX SUR DEUX NIVEAUX — le type d'acte (vente, promesse de vente, succession, projet de donation, organisation matrimoniale, bail commercial, partage, autre), puis la situation (échange client, échange confrère, signature) ; la situation règle le comportement : avec le client, questions à poser et pièces manquantes ; face au confrère, ce qui contredit le dossier ; en signature, silence sauf écart. La v0.13 (pont documentation, à reprendre dans le sens de la base) n'est PAS dans ce fichier) ; v0.12 (27/11/2026 soir, arbitrage JFD : LE DOSSIER EST LU AVANT LE RENDEZ-VOUS — on glisse le dossier entier (sous-dossiers compris), les pièces sont lues à plusieurs de front, le temps est mesuré et affiché, un index par passages est dressé sur le poste ; dossier volumineux : le projet d'acte part en entier et, des autres pièces, seuls les passages qui se rapportent à ce qui se dit ; recherche dans le dossier) ; v0.11 (27/11/2026 soir, demande JFD sur capture : le HAUT est réduit de moitié pour laisser la place à l'interaction — silos bas, boutons plus petits avec leur nom à côté, moins de marges ; aucune fonction changée) ; v0.10 (27/11/2026, arbitrage JFD : les quatre colonnes de l'analyse sont les quatre SOURCES, c'est-à-dire les quatre silos — Dossier, MONETA, Articles, Comptabilité — et non plus quatre types d'élément ; Dossier reçoit tout ce qui vient des pièces (extrait du projet, autre pièce, point de vigilance, en étiquette), Articles reçoit les règles de droit citées de mémoire, à vérifier ; MONETA et Comptabilité restent en colonnes étroites « à brancher » tant qu'aucune base documentaire ne les alimente) ; v0.9 (26/11/2026 nuit, demande JFD : dans l'analyse, plus d'onglets — les QUATRE SOURCES en même temps, côte à côte (extrait du projet, élément du dossier, article de loi, point de vigilance), pour contester en direct sur plusieurs sources ; les éléments nés d'une même phrase se répondent d'une colonne à l'autre) ; v0.8 (26/11/2026 nuit, demande JFD sur capture : vision en silo améliorée — chaque source est une vraie colonne, de sa couleur, avec son propre réseau de neurones qui descend à l'intérieur sans croiser les voisines ; les quatre ne se rejoignent qu'en bas, sur les boutons) ; v0.7 (26/11/2026 nuit, demandes JFD : bouton « Brancher la documentation » avec animation de branchement en réseau de neurones ; colonne du dossier en couleur ; en bas, deux zones franchement distinctes — la parole sur papier à gauche, l'analyse à droite) ; v0.6 (26/11/2026 nuit, demande JFD : visuel entièrement retravaillé — scène sombre où les quatre silos alimentent en lumière le noyau des deux boutons ; volets clairs soignés : transcription en caractères d'acte, éléments en cartes avec extrait sur « papier ») ; v0.5 (26/11/2026 nuit, demande JFD : les sources en SILOS côte à côte, chacune reliée par un trait à la zone des boutons ; le vortex est retiré) ; v0.4.1 (26/11/2026 nuit : la page ne dépasse plus de la fenêtre, le champ de saisie du bas n'est plus coupé) ; v0.4 (26/11/2026 nuit, demandes JFD au PC : types de rendez-vous préchargés + « Autre » ; dossier à gauche, repliable, où les pièces se renomment et se rangent en sous-dossiers ; grande zone en deux volets : ce qui se dit à gauche, à droite les éléments qui valident ou contestent — extrait du projet, élément du dossier, article de loi, point de vigilance) ; v0.3 (26/11/2026 soir, arbitrages JFD en vocal : deux boutons ronds centrés « Audio » et « Audio + vidéo », vortex des sources au-dessus, transcription en dessous ; mode vidéo = lecture de l'écran de la visio dans le navigateur, recoupée avec ce qui se dit ; son de Teams ou de Lifesize capté avec le micro) ; v0.2 (26/11/2026 : le serveur vérifie la personne auprès de CARNET) ; v0.1 (26/11/2026) — commentaires en marge d'une réunion, à partir des pièces du dossier.
+<!-- COMMENTE v0.25 (29/11/2026, sur essai réel de JFD : une réponse entendue ne vaut pas levée — un point ne passe au vert que si la difficulté disparaît ; quand la réponse la confirme, un point sensible devient un OBSTACLE À LA SIGNATURE, en rouge, qui ne passe jamais au vert de lui-même ; le compteur dit alors « ne pas signer ») ; v0.24 (29/11/2026, demande JFD : SUIVI DES POINTS — les points sensibles sont mis en avant, chacun porte la question à poser pour le fermer ; avant le rendez-vous, « Préparer les points à fermer » dresse la liste à partir du dossier ; quand ce qui se dit ou s'affiche répond à un point, il passe au vert et se ferme d'un clic ; un compteur en haut de page suit ce qui reste ouvert, le but étant que tout soit fermé à la fin) ; v0.23 (29/11/2026, après l'essai réel de 7 h 46 : la page envoie au serveur les extraits déjà donnés, pour qu'il écarte les redites ; le nom du compte rendu porte l'heure du poste) ; v0.20 (29/11/2026, après deux essais réels sans élément « Documentation » : un TÉMOIN en tête de la colonne Articles dit, à chaque analyse, combien de passages de la documentation ont été joints, de quels documents, en combien de temps, et combien l'analyse en a retenu) ; v0.18 (29/11/2026, demande JFD : un cinquième de la documentation est SCANNÉ — au versement, les pages sans texte d'un PDF sont lues sur le poste par reconnaissance de caractères, trois de front, avec l'avancement affiché ; le document versé le signale) ; v0.17.1 (29/11/2026, sur capture de JFD : une fois le mot de passe de versement accepté, le champ du mot de passe disparaît bien — il restait affiché au-dessus de la zone de dépôt) ; v0.17 (28/11/2026 nuit, arbitrages JFD des 27 et 28/11 : DOCUMENTATION DE L'ÉTUDE dans une base commune aux huit sites — rayons aux intitulés des types d'acte ; versement par glissé-déposé réservé à l'administrateur général (connexion CARNET et mot de passe de versement) ; à chaque analyse, les passages de la documentation qui se rapportent à ce qui se dit sont joints, et ressortent dans la colonne Articles, étiquetés « Documentation », avec l'extrait, le document et la page. Remplace la v0.13, jamais chargée) ; v0.16 (28/11/2026 nuit, arbitrages JFD du 28/11 midi : VUE DE SÉANCE — à l'écoute, le dossier se replie, le haut se réduit et la page passe en plein écran ; au centre, le DERNIER PROJET adressé, qui suit ce qui défile à l'écran de la visio (ou, à défaut, ce qui se dit) et où tout mot changé, ajouté ou disparu est signalé ; les passages du projet Word encore annotés (commentaire, modification suivie, surlignage) changent de couleur ; de part et d'autre, une zone par source) ; v0.15 (28/11/2026 soir, arbitrage JFD du 27/11 : JOURNAL DES ALERTES dans le compte rendu de séance produit sur le poste — en tête, chaque alerte (ce qui contredit ce qui se dit) avec l'heure, ce qui a été dit, l'alerte, le passage de l'acte visé, la pièce et l'extrait ; rien n'est envoyé nulle part) ; v0.14 (28/11/2026 soir, arbitrages JFD des 27 et 28/11 : PRÉ-CHOIX SUR DEUX NIVEAUX — le type d'acte (vente, promesse de vente, succession, projet de donation, organisation matrimoniale, bail commercial, partage, autre), puis la situation (échange client, échange confrère, signature) ; la situation règle le comportement : avec le client, questions à poser et pièces manquantes ; face au confrère, ce qui contredit le dossier ; en signature, silence sauf écart. La v0.13 (pont documentation, à reprendre dans le sens de la base) n'est PAS dans ce fichier) ; v0.12 (27/11/2026 soir, arbitrage JFD : LE DOSSIER EST LU AVANT LE RENDEZ-VOUS — on glisse le dossier entier (sous-dossiers compris), les pièces sont lues à plusieurs de front, le temps est mesuré et affiché, un index par passages est dressé sur le poste ; dossier volumineux : le projet d'acte part en entier et, des autres pièces, seuls les passages qui se rapportent à ce qui se dit ; recherche dans le dossier) ; v0.11 (27/11/2026 soir, demande JFD sur capture : le HAUT est réduit de moitié pour laisser la place à l'interaction — silos bas, boutons plus petits avec leur nom à côté, moins de marges ; aucune fonction changée) ; v0.10 (27/11/2026, arbitrage JFD : les quatre colonnes de l'analyse sont les quatre SOURCES, c'est-à-dire les quatre silos — Dossier, MONETA, Articles, Comptabilité — et non plus quatre types d'élément ; Dossier reçoit tout ce qui vient des pièces (extrait du projet, autre pièce, point de vigilance, en étiquette), Articles reçoit les règles de droit citées de mémoire, à vérifier ; MONETA et Comptabilité restent en colonnes étroites « à brancher » tant qu'aucune base documentaire ne les alimente) ; v0.9 (26/11/2026 nuit, demande JFD : dans l'analyse, plus d'onglets — les QUATRE SOURCES en même temps, côte à côte (extrait du projet, élément du dossier, article de loi, point de vigilance), pour contester en direct sur plusieurs sources ; les éléments nés d'une même phrase se répondent d'une colonne à l'autre) ; v0.8 (26/11/2026 nuit, demande JFD sur capture : vision en silo améliorée — chaque source est une vraie colonne, de sa couleur, avec son propre réseau de neurones qui descend à l'intérieur sans croiser les voisines ; les quatre ne se rejoignent qu'en bas, sur les boutons) ; v0.7 (26/11/2026 nuit, demandes JFD : bouton « Brancher la documentation » avec animation de branchement en réseau de neurones ; colonne du dossier en couleur ; en bas, deux zones franchement distinctes — la parole sur papier à gauche, l'analyse à droite) ; v0.6 (26/11/2026 nuit, demande JFD : visuel entièrement retravaillé — scène sombre où les quatre silos alimentent en lumière le noyau des deux boutons ; volets clairs soignés : transcription en caractères d'acte, éléments en cartes avec extrait sur « papier ») ; v0.5 (26/11/2026 nuit, demande JFD : les sources en SILOS côte à côte, chacune reliée par un trait à la zone des boutons ; le vortex est retiré) ; v0.4.1 (26/11/2026 nuit : la page ne dépasse plus de la fenêtre, le champ de saisie du bas n'est plus coupé) ; v0.4 (26/11/2026 nuit, demandes JFD au PC : types de rendez-vous préchargés + « Autre » ; dossier à gauche, repliable, où les pièces se renomment et se rangent en sous-dossiers ; grande zone en deux volets : ce qui se dit à gauche, à droite les éléments qui valident ou contestent — extrait du projet, élément du dossier, article de loi, point de vigilance) ; v0.3 (26/11/2026 soir, arbitrages JFD en vocal : deux boutons ronds centrés « Audio » et « Audio + vidéo », vortex des sources au-dessus, transcription en dessous ; mode vidéo = lecture de l'écran de la visio dans le navigateur, recoupée avec ce qui se dit ; son de Teams ou de Lifesize capté avec le micro) ; v0.2 (26/11/2026 : le serveur vérifie la personne auprès de CARNET) ; v0.1 (26/11/2026) — commentaires en marge d'une réunion, à partir des pièces du dossier.
      Écoute : reconnaissance vocale intégrée à Chrome (arbitrage JFD du 26/11), sur le poste si Chrome le propose,
      sinon par les serveurs de Google — le voyant du haut dit toujours lequel. Le micro seul est écouté :
      suivre la visio sur haut-parleurs, pas au casque. -->
@@ -632,6 +632,17 @@ body.seance #ecran-etat{margin:0;text-align:left}
 .el.p-ferme blockquote,.el.p-ferme .origine,.el.p-ferme .sur,.el.p-ferme .aposer,.el.p-ferme .repere,.el.p-ferme .grav{display:none}
 .el.p-ferme .texte{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--doux)}
 .el.p-ferme .suivi{margin-top:3px}.el.p-ferme .suivi .rep{background:none;padding:0;color:#2C6E4E;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- v0.25 : obstacle à la signature (rouge, jamais au vert de lui-même) ; réponse entendue qui ne règle pas le point ---------- */
+.el .grav.bloc{background:#7A0A2E;letter-spacing:.4px}
+.el.p-bloquant{border:2px solid var(--carmin);border-left:7px solid var(--carmin);background:#FDF1F4;box-shadow:0 0 0 4px rgba(160,16,64,.12),0 14px 28px -20px rgba(160,16,64,.7)}
+.el .suivi .rep.non{color:#7A0A2E;background:#F9D9E2}
+.el .suivi .rep.attente{color:#6B4300;background:#FFEFD6}
+.el .suivi button.obstacle{border-color:#E3A9BA;color:#8A1C45}
+.el .suivi button.lever{border-color:var(--carmin);color:var(--carmin)}
+.el .suivi button.lever.arme{background:var(--carmin);color:#fff}
+.el .suivi .refus{flex:1 1 100%;font-size:12.5px;font-weight:700;color:#7A0A2E;letter-spacing:.2px}
+@media (max-width:1480px){header .sous{display:none}}
+#points.bloque{color:#FFC2D2}#points .b{color:#fff;background:var(--carmin);border-radius:10px;padding:2px 10px;font-weight:700}
 </style>
 </head>
 <body>
@@ -732,7 +743,7 @@ body.seance #ecran-etat{margin:0;text-align:left}
 </main>
 
 <script>
-/* ==================== COMMENTE v0.24 — 29/11/2026 (suivi des points) ; v0.23 — 29/11/2026 (base v0.20 ; serveur passé par les v0.21 et v0.22) ; v0.20 — 29/11/2026 (base v0.18 du même jour ; le serveur est passé par la v0.19) ==================== */
+/* ==================== COMMENTE v0.25 — 29/11/2026 (obstacles à la signature) ; v0.24 — 29/11/2026 (suivi des points) ; v0.23 — 29/11/2026 (base v0.20 ; serveur passé par les v0.21 et v0.22) ; v0.20 — 29/11/2026 (base v0.18 du même jour ; le serveur est passé par la v0.19) ==================== */
 /* ---------- appels au serveur sous la garde de CARNET (lot 5 de CARNET, 26/11/2026) ----------
    Les fonctions du serveur de COMMENTE vérifient désormais la personne : chaque appel porte sa connexion
    (en-tête X-Carnet-Jeton, celle que le voile garde sur le poste). L'appel attend que le voile soit levé ;
@@ -1160,7 +1171,7 @@ async function envoyer() {
         passages: joint.passages,
         deja: ETAT.coms.map((c) => c.texte),
         dejaExtraits: ETAT.coms.filter((c) => c.extrait).map((c) => String(c.extrait).slice(0, 300)),   // v0.23 : pour que le serveur écarte un extrait déjà donné
-        ouverts: ETAT.coms.filter((c) => c.etat === "ouvert").slice(-25).map((c) => ({ id: c.id, texte: c.texte.slice(0, 220), question: c.question })),   // v0.24
+        ouverts: ETAT.coms.filter((c) => c.etat === "ouvert" || c.etat === "bloquant").slice(-25).map((c) => ({ id: c.id, texte: c.texte.slice(0, 220), question: c.question, g: c.etat === "bloquant" ? "bloquante" : c.gravite })),   // v0.24, v0.25
         fil: avant.map((p) => ({ h: p.h, t: p.t })),
         nouvelles: lot.map((p) => ({ h: p.h, t: p.t })),
         ecran: ecran ? { h: ecran.h, texte: ecran.texte, nouvelle: ecran.nouvelle } : null
@@ -1176,7 +1187,7 @@ async function envoyer() {
     const sur = lot.length ? lot.map((p) => p.t).join(" ") : "page affichée à " + (ecran ? ecran.h : "");
     if (ecran && ecran.nouvelle && ETAT.ecran && ETAT.ecran.el && !ETAT.ecran.el.dataset.lot) ETAT.ecran.el.dataset.lot = numero;
     // v0.24 : d'abord les points auxquels ce qui vient d'être dit répond (ils passent au vert), puis les éléments nouveaux
-    (Array.isArray(d.fermetures) ? d.fermetures : []).forEach((f) => { const c = ETAT.coms.find((x) => x.id === f.id); if (c && c.etat === "ouvert") verdirPoint(c, f.reponse, f.source); });
+    (Array.isArray(d.fermetures) ? d.fermetures : []).forEach((f) => { const c = ETAT.coms.find((x) => x.id === f.id); if (c) reponsePoint(c, f); });
     elementsRecus(d).forEach((c) => afficherCom(c, sur, delai, numero));
   } catch (e) {
     alerte("Analyse impossible : " + (e.message || e) + ". Les phrases suivantes seront tout de même envoyées.");
@@ -1199,8 +1210,8 @@ const NOM_SOURCE = { dossier: "Dossier", moneta: "MONETA", articles: "Articles",
 function afficherCom(c, sur, delai, lot) {
   const type = TYPES[c.type] ? c.type : "vigilance", verdict = VERDICTS[c.verdict] ? c.verdict : "a_verifier", source = SOURCE_DU_TYPE[type];
   // v0.24 : chaque élément est un POINT à fermer ; une confirmation naît au vert (rien à demander)
-  const point = { ...c, type, verdict, source, h: heure(new Date()), sur, delai, id: "p" + (++ETAT.points), gravite: ["haute", "moyenne", "basse"].includes(c.gravite) ? c.gravite : "moyenne",
-    question: String(c.question || ""), etat: verdict === "confirme" ? "vert" : "ouvert", reponse: "", hRep: "", srcRep: "", prepare: !!c.prepare };
+  const point = { ...c, type, verdict, source, h: heure(new Date()), sur, delai, id: "p" + (++ETAT.points), gravite: ["bloquante", "haute", "moyenne", "basse"].includes(c.gravite) ? c.gravite : "moyenne",
+    question: String(c.question || ""), etat: verdict === "confirme" ? "vert" : c.gravite === "bloquante" ? "bloquant" : "ouvert", issue: "", reponse: "", hRep: "", srcRep: "", prepare: !!c.prepare };
   ETAT.coms.push(point);
   const z = $("coms").querySelector('.src[data-t="' + source + '"] .pile'), videCol = z.querySelector(".vide"); if (videCol) videCol.remove();
   const d = document.createElement("div"); d.className = "el " + verdict + " t-" + type; d.tabIndex = 0; if (lot != null) d.dataset.lot = lot;
@@ -1208,7 +1219,7 @@ function afficherCom(c, sur, delai, lot) {
     ? '<div class="origine"><b>' + echap(c.article) + '</b>, cité de mémoire : <a target="_blank" rel="noopener" href="https://www.legifrance.gouv.fr/search/all?tab_selection=all&searchField=ALL&query=' + encodeURIComponent(c.article) + '">vérifier sur Légifrance</a></div>'
     : (type === "loi" ? '<div class="origine">Règle citée de mémoire : à vérifier dans le texte en vigueur.</div>' : '');
   d.dataset.id = point.id; point.el = d; d.addEventListener("animationend", () => { d.style.animation = "none"; }, { once: true });
-  d.innerHTML = '<div class="tete"><span class="verdict">' + VERDICTS[verdict] + '</span>' + (point.gravite === "haute" && verdict !== "confirme" ? '<span class="grav">Sensible</span>' : '') + '<span class="type">' + TYPES[type] + '</span>' + (point.prepare ? '<span class="prep">Préparé</span>' : '')
+  d.innerHTML = '<div class="tete"><span class="verdict">' + VERDICTS[verdict] + '</span>' + (verdict !== "confirme" && (point.gravite === "haute" || point.gravite === "bloquante") ? '<span class="grav">Sensible</span>' : '') + '<span class="type">' + TYPES[type] + '</span>' + (point.prepare ? '<span class="prep">Préparé</span>' : '')
     + (c.repere ? '<span class="repere">' + echap(c.repere) + '</span>' : '') + '<span>' + heure(new Date()) + '</span><span>délai ' + delai + ' s</span></div>'
     + '<div class="texte">' + echap(c.texte) + '</div>'
     + (point.question && verdict !== "confirme" ? '<div class="aposer"><b>À demander :</b> ' + echap(point.question) + '</div>' : '')
@@ -1226,7 +1237,8 @@ function afficherCom(c, sur, delai, lot) {
    signale, ou une confirmation du dossier), puis « fermé » d'un clic. Dans chaque colonne : d'abord ce qui attend un clic (au vert,
    avec sa réponse), puis les points sensibles ouverts, les autres points ouverts, les confirmations, enfin ce qui est fermé.
    Tout reste sur le poste : l'état des points n'est envoyé nulle part, il figure au compte rendu. ---------- */
-function rangPoint(c) { return c.etat === "ferme" ? 4 : c.etat === "vert" ? (c.reponse ? 0 : 3) : c.gravite === "haute" ? 1 : 2; }
+const SENSIBLE = (c) => c.gravite === "haute" || c.gravite === "bloquante";
+function rangPoint(c) { return c.etat === "bloquant" ? -1 : c.etat === "ferme" ? 4 : c.etat === "vert" ? (c.reponse ? 0 : 3) : SENSIBLE(c) ? 1 : 2; }
 function rangerPile(z) {
   const cartes = [...z.querySelectorAll(":scope > .el")], tri = cartes.map((e, i) => ({ e, i, r: rangPoint(ETAT.coms.find((x) => x.el === e) || { etat: "ouvert" }) })).sort((a, b) => a.r - b.r || a.i - b.i);
   if (tri.every((t, i) => t.e === cartes[i])) return;
@@ -1234,31 +1246,59 @@ function rangerPile(z) {
 }
 function majPoint(c) {
   const e = c.el; if (!e) return;
-  e.classList.remove("p-ouvert", "p-vert", "p-ferme"); e.classList.add("p-" + c.etat); e.classList.toggle("sensible", c.gravite === "haute" && c.verdict !== "confirme");
-  const rep = c.reponse ? '<span class="rep"><b>' + (c.srcRep === "ecran" ? "Lu à l'écran" : c.srcRep === "main" ? "Fermé à la main" : "Réponse entendue") + (c.hRep ? " à " + c.hRep : "") + ' :</b> ' + echap(c.reponse) + '</span>' : '';
-  e.querySelector(".suivi").innerHTML = c.etat === "ouvert"
-    ? '<button type="button" data-act="fermer" title="Le point est réglé : le fermer sans attendre">Fermer ce point</button>'
-    : c.etat === "vert"
-      ? rep + '<button type="button" class="fermer-vert" data-act="fermer">✓ Fermer</button>' + (c.reponse ? '<button type="button" data-act="rouvrir" title="La réponse ne règle pas le point">Rouvrir</button>' : '<span class="etat-p">Confirmé : rien à demander</span>')
-      : rep + '<span class="etat-p">Fermé' + (c.hFerme ? " à " + c.hFerme : "") + '</span><button type="button" data-act="rouvrir">Rouvrir</button>';
+  e.classList.remove("p-ouvert", "p-vert", "p-ferme", "p-bloquant"); e.classList.add("p-" + c.etat); e.classList.toggle("sensible", SENSIBLE(c) && c.verdict !== "confirme");
+  let g = e.querySelector(".grav");
+  if (!g && c.etat === "bloquant") { g = document.createElement("span"); g.className = "grav"; e.querySelector(".verdict").after(g); }
+  if (g && c.etat !== "bloquant" && !(SENSIBLE(c) && c.verdict !== "confirme")) { g.remove(); g = null; }
+  if (g) { g.textContent = c.etat === "bloquant" ? "Obstacle à la signature" : "Sensible"; g.classList.toggle("bloc", c.etat === "bloquant"); }
+  const titre = c.srcRep === "ecran" ? "Lu à l'écran" : c.srcRep === "main" ? "Décision du notaire" : "Réponse entendue";
+  const suite = c.etat === "bloquant" ? " — le point n'est pas levé" : c.etat === "ouvert" ? (c.issue === "maintenu" ? " — ne règle pas le point" : " — à apprécier") : "";
+  const rep = c.reponse ? '<span class="rep' + (c.etat === "bloquant" ? " non" : c.etat === "ouvert" ? " attente" : "") + '"><b>' + titre + (c.hRep ? " à " + c.hRep : "") + suite + ' :</b> ' + echap(c.reponse) + '</span>' : '';
+  const bObstacle = '<button type="button" class="obstacle" data-act="bloquer" title="En l\'état, ce point impose de refuser de signer">Obstacle : ne pas signer</button>';
+  e.querySelector(".suivi").innerHTML = c.etat === "bloquant"
+    ? '<span class="refus">En l\'état : REFUSER DE SIGNER</span>' + rep + '<button type="button" class="lever" data-act="lever" title="Deux clics : l\'obstacle a réellement disparu (pièce fournie, écart corrigé)">Obstacle levé…</button>'
+    : c.etat === "ouvert"
+      ? rep + '<button type="button" data-act="fermer" title="Le point est réglé : le fermer sans attendre">Fermer ce point</button>' + (SENSIBLE(c) || c.reponse ? bObstacle : '')
+      : c.etat === "vert"
+        ? rep + '<button type="button" class="fermer-vert" data-act="fermer">✓ Fermer</button>' + (c.reponse ? '<button type="button" data-act="rouvrir" title="La réponse ne règle pas le point">Rouvrir</button>' + (SENSIBLE(c) ? bObstacle : '') : '<span class="etat-p">Confirmé : rien à demander</span>')
+        : rep + '<span class="etat-p">Fermé' + (c.hFerme ? " à " + c.hFerme : "") + '</span><button type="button" data-act="rouvrir">Rouvrir</button>';
   rangerPile(e.parentNode); pointsBilan();
 }
-function verdirPoint(c, reponse, source) { c.etat = "vert"; c.reponse = String(reponse || "").slice(0, 300); c.srcRep = source === "ecran" ? "ecran" : "parole"; c.hRep = heure(new Date()); majPoint(c); }
-function fermerPoint(c) { if (c.etat === "ouvert" && !c.reponse) { c.srcRep = "main"; c.reponse = "sans réponse relevée par COMMENTE"; c.hRep = ""; } c.etat = "ferme"; c.hFerme = heure(new Date()); majPoint(c); }
-function rouvrirPoint(c) { c.etat = c.verdict === "confirme" ? "vert" : "ouvert"; c.reponse = ""; c.srcRep = ""; c.hRep = ""; c.hFerme = ""; majPoint(c); }
+function noterReponse(c, reponse, source, issue) { c.reponse = String(reponse || "").slice(0, 300); c.srcRep = source === "ecran" ? "ecran" : source === "main" ? "main" : "parole"; c.hRep = heure(new Date()); c.issue = issue || ""; }
+function verdirPoint(c, reponse, source) { noterReponse(c, reponse, source, "leve"); c.etat = "vert"; majPoint(c); }
+function bloquerPoint(c, reponse, source) { if (reponse) noterReponse(c, reponse, source, "maintenu"); c.etat = "bloquant"; c.hFerme = ""; majPoint(c); }
+/* v0.25 — une réponse entendue ou lue. Elle ne fait passer au vert que si la difficulté est LEVÉE. Si elle la confirme : un point
+   sensible devient un obstacle à la signature, un autre point reste ouvert avec la réponse notée. Un obstacle ne passe jamais au vert
+   de lui-même : la réponse nouvelle est notée, et c'est le notaire qui dit, en deux clics, que l'obstacle a disparu. */
+function reponsePoint(c, f) {
+  if (c.etat === "bloquant") { noterReponse(c, f.reponse, f.source, f.issue === "leve" ? "" : "maintenu"); majPoint(c); return; }
+  if (c.etat !== "ouvert") return;
+  if (f.issue === "leve") { verdirPoint(c, f.reponse, f.source); return; }
+  if (f.issue === "maintenu" && SENSIBLE(c)) { bloquerPoint(c, f.reponse, f.source); return; }
+  noterReponse(c, f.reponse, f.source, f.issue === "maintenu" ? "maintenu" : "incertain"); majPoint(c);
+}
+function fermerPoint(c) { if (c.etat === "bloquant") return; if (c.etat === "ouvert" && !c.reponse) { noterReponse(c, "point fermé sans réponse relevée par COMMENTE", "main", ""); c.hRep = ""; } c.etat = "ferme"; c.hFerme = heure(new Date()); majPoint(c); }
+function leverObstacle(c) { noterReponse(c, "obstacle déclaré levé par le notaire" + (c.reponse ? " (dernière réponse : " + c.reponse.slice(0, 160) + ")" : ""), "main", "leve"); c.etat = "ferme"; c.hFerme = heure(new Date()); majPoint(c); }
+function rouvrirPoint(c) { c.etat = c.verdict === "confirme" ? "vert" : "ouvert"; c.reponse = ""; c.srcRep = ""; c.hRep = ""; c.hFerme = ""; c.issue = ""; majPoint(c); }
 function pointsBilan() {
   const n = (f) => ETAT.coms.filter(f).length, total = ETAT.coms.length, z = $("points"); if (!z) return;
-  const ouv = n((c) => c.etat === "ouvert"), sens = n((c) => c.etat === "ouvert" && c.gravite === "haute"), vert = n((c) => c.etat === "vert"), fer = n((c) => c.etat === "ferme");
+  const ouv = n((c) => c.etat === "ouvert"), sens = n((c) => c.etat === "ouvert" && SENSIBLE(c)), vert = n((c) => c.etat === "vert"), fer = n((c) => c.etat === "ferme"), blo = n((c) => c.etat === "bloquant");
+  z.classList.toggle("bloque", blo > 0);
   z.hidden = !total; if (!total) return;
   z.classList.toggle("tout", fer === total);
   z.innerHTML = fer === total ? '<b>✓ Tous les points sont fermés</b> (' + total + ')'
     : '<span class="jauge" aria-hidden="true"><i class="f" style="width:' + (100 * fer / total) + '%"></i><i class="v" style="width:' + (100 * vert / total) + '%"></i></span>'
+      + (blo ? '<span class="b">' + blo + ' obstacle' + (blo > 1 ? "s" : "") + ' : ne pas signer</span>' : '')
       + '<span><b>' + ouv + '</b> ouvert' + (ouv > 1 ? "s" : "") + (sens ? ' dont <span class="s">' + sens + ' sensible' + (sens > 1 ? "s" : "") + '</span>' : '') + ' · <b>' + vert + '</b> <span class="long">au </span>vert · <b>' + fer + '</b> fermé' + (fer > 1 ? "s" : "") + '</span>';
 }
 $("coms").addEventListener("click", (ev) => {
   const b = ev.target.closest("button[data-act]"); if (!b) return;
   const c = ETAT.coms.find((x) => x.el === b.closest(".el")); if (!c) return;
-  if (b.dataset.act === "fermer") fermerPoint(c); else rouvrirPoint(c);
+  const act = b.dataset.act;
+  if (act === "fermer") fermerPoint(c);
+  else if (act === "bloquer") bloquerPoint(c, c.reponse ? "" : "obstacle retenu par le notaire", "main");
+  else if (act === "lever") { if (b.classList.contains("arme")) leverObstacle(c); else { b.classList.add("arme"); b.textContent = "Confirmer : l'obstacle est levé"; setTimeout(() => { if (b.isConnected) { b.classList.remove("arme"); b.textContent = "Obstacle levé…"; } }, 5000); } }
+  else rouvrirPoint(c);
 });
 /* préparation du rendez-vous : la liste des points à fermer, dressée par le serveur à partir du type d'acte, de la situation et des pièces */
 async function preparerPoints() {
@@ -2094,12 +2134,12 @@ function journalAlertes() {
 
 /* ---------- suivi des points au compte rendu (v0.24) : ce qui reste ouvert d'abord, puis ce qui attend d'être fermé, puis ce qui est fermé ---------- */
 function journalPoints() {
-  const de = (etat) => ETAT.coms.filter((c) => c.etat === etat), ouv = de("ouvert").sort((a, b) => (b.gravite === "haute") - (a.gravite === "haute")), vert = de("vert"), fer = de("ferme");
-  const ligne = (c) => "\n- [" + c.h + "] " + (c.gravite === "haute" && c.verdict !== "confirme" ? "SENSIBLE — " : "") + c.texte + (c.question && c.etat === "ouvert" ? "\n   À demander : " + c.question : "")
-    + (c.reponse ? "\n   " + (c.srcRep === "ecran" ? "Lu à l'écran" : c.srcRep === "main" ? "Fermé à la main" : "Réponse entendue") + (c.hRep ? " à " + c.hRep : "") + " : " + c.reponse : "") + (c.hFerme ? "\n   Fermé à " + c.hFerme : "");
-  return "\n\n=== SUIVI DES POINTS ===\n" + ETAT.coms.length + " point" + (ETAT.coms.length > 1 ? "s" : "") + " : " + ouv.length + " resté" + (ouv.length > 1 ? "s" : "") + " ouvert" + (ouv.length > 1 ? "s" : "") + ", " + vert.length + " au vert non fermé" + (vert.length > 1 ? "s" : "") + ", " + fer.length + " fermé" + (fer.length > 1 ? "s" : "")
+  const de = (etat) => ETAT.coms.filter((c) => c.etat === etat), ouv = de("ouvert").sort((a, b) => SENSIBLE(b) - SENSIBLE(a)), vert = de("vert"), fer = de("ferme"), blo = de("bloquant");
+  const ligne = (c) => "\n- [" + c.h + "] " + (c.etat === "bloquant" ? "OBSTACLE — " : SENSIBLE(c) && c.verdict !== "confirme" ? "SENSIBLE — " : "") + c.texte + (c.question && (c.etat === "ouvert" || c.etat === "bloquant") ? "\n   À demander : " + c.question : "")
+    + (c.reponse ? "\n   " + (c.srcRep === "ecran" ? "Lu à l'écran" : c.srcRep === "main" ? "Décision du notaire" : "Réponse entendue") + (c.hRep ? " à " + c.hRep : "") + (c.etat === "bloquant" ? " (le point n'est pas levé)" : c.etat === "ouvert" ? " (ne règle pas le point, ou à apprécier)" : "") + " : " + c.reponse : "") + (c.hFerme ? "\n   Fermé à " + c.hFerme : "");
+  return "\n\n=== SUIVI DES POINTS ===\n" + (blo.length ? "EN L'ÉTAT : REFUSER DE SIGNER — " + blo.length + " obstacle" + (blo.length > 1 ? "s" : "") + " à la signature non levé" + (blo.length > 1 ? "s" : "") + "\n" : "") + ETAT.coms.length + " point" + (ETAT.coms.length > 1 ? "s" : "") + " : " + ouv.length + " resté" + (ouv.length > 1 ? "s" : "") + " ouvert" + (ouv.length > 1 ? "s" : "") + ", " + vert.length + " au vert non fermé" + (vert.length > 1 ? "s" : "") + ", " + fer.length + " fermé" + (fer.length > 1 ? "s" : "")
     + (ETAT.coms.length && fer.length === ETAT.coms.length ? "\nTous les points sont fermés." : "")
-    + (ouv.length ? "\n\nRESTÉS OUVERTS" + ouv.map(ligne).join("") : "") + (vert.length ? "\n\nAU VERT, NON FERMÉS" + vert.map(ligne).join("") : "") + (fer.length ? "\n\nFERMÉS" + fer.map(ligne).join("") : "");
+    + (blo.length ? "\n\nOBSTACLES À LA SIGNATURE" + blo.map(ligne).join("") : "") + (ouv.length ? "\n\nRESTÉS OUVERTS" + ouv.map(ligne).join("") : "") + (vert.length ? "\n\nAU VERT, NON FERMÉS" + vert.map(ligne).join("") : "") + (fer.length ? "\n\nFERMÉS" + fer.map(ligne).join("") : "");
 }
 
 /* ---------- compte rendu (texte brut, pour la synthèse après la réunion) ---------- */
@@ -2121,7 +2161,7 @@ $("b-cr").addEventListener("click", () => {
 });
 window.addEventListener("beforeunload", (ev) => { if (ETAT.phrases.length || ETAT.lectures.length) { ev.preventDefault(); ev.returnValue = ""; } });
 try { if (localStorage.getItem("commente.replie")) plier(true); } catch (e) {}
-window.COMMENTE_ESSAI = { preparerPoints, verdirPoint, fermerPoint, rouvrirPoint, journalPoints, ETAT, VX, CMP, DOC, docCharger, comparEcran, comparVoix, seance, fusionner, ressemblance, afficherCom, envoyer, classer, DOSSIERS, SCN, get mode() { return mode; } };   // pour les essais
+window.COMMENTE_ESSAI = { reponsePoint, bloquerPoint, leverObstacle, preparerPoints, verdirPoint, fermerPoint, rouvrirPoint, journalPoints, ETAT, VX, CMP, DOC, docCharger, comparEcran, comparVoix, seance, fusionner, ressemblance, afficherCom, envoyer, classer, DOSSIERS, SCN, get mode() { return mode; } };   // pour les essais
 })();
 </script>
 
