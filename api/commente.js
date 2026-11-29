@@ -1,4 +1,13 @@
-// COMMENTE — v0.20 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.21 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.21 : correctif après lecture du journal du 29/11 (v0.20). Dès que six passages de documentation étaient joints, le modèle mettait
+// dix secondes à répondre et AUCUN élément ne s'affichait : sa réponse, trop longue, était coupée au plafond et devenait illisible
+// (hypothèse la plus probable : dix secondes de rédaction, c'est le plafond de 1 700 jetons). Quatre mesures :
+//   1) une réponse coupée n'est plus perdue : les éléments complets qu'elle contient sont récupérés un à un ;
+//   2) consigne de brièveté — extrait de deux lignes au plus, aucun texte hors de l'objet JSON, documentation hors sujet ignorée en silence ;
+//   3) documentation plus sobre : quatre passages au plus, 1 200 caractères chacun, et un passage n'est joint que s'il partage
+//      assez de mots avec le propos (trois, quatre ou cinq selon la longueur du propos — voir api/_base.js) ;
+//   4) le journal note la fin de la réponse du modèle (complète ou coupée) et sa longueur, sans aucun contenu.
+// (historique) v0.20 (29/11/2026) :
 // v0.20 : TÉMOIN de la recherche dans la documentation. La réponse dit combien de passages ont été joints, de quels documents,
 // et le temps pris par la recherche (ou qu'elle a été abandonnée après une seconde et demie) ; une ligne, sans aucun propos ni
 // nom, est aussi écrite au journal de la fonction. But : savoir, quand rien ne ressort, si c'est la recherche ou le modèle.
@@ -55,7 +64,8 @@ const MODELE = process.env.COMMENTE_MODELE || "claude-haiku-5-5";
 const MAX_PIECES = 400000;   // caractères, toutes pièces confondues
 const MAX_ECRAN = 20000;     // caractères de la page affichée à l'écran
 const MAX_PASSAGES = 80000;  // caractères, tous passages confondus (dossier volumineux)
-const MAX_DOC = 12000;       // caractères de documentation joints à une analyse
+const MAX_DOC = 5000;        // caractères de documentation joints à une analyse
+const MAX_PASSAGE_DOC = 1200; // caractères par passage de documentation
 const DELAI_DOC_MS = 1500;   // au-delà, l'analyse part sans la documentation
 
 const CONSIGNES = `Tu assistes un notaire de FIDAL Notaires pendant une réunion (visio ou rendez-vous). Tu entends la conversation par une transcription automatique, imparfaite : des mots peuvent être mal reconnus et les interlocuteurs ne sont pas distingués.
@@ -85,7 +95,8 @@ Une confirmation est utile sur un point important ; elle est inutile sur une ban
 Si rien de ce qui vient d'être dit n'est vérifiable ni notable, ne renvoie rien. Ne répète jamais un élément déjà donné.
 
 Règles impératives :
-- N'invente jamais le contenu d'une pièce. « extrait » est un passage court recopié mot pour mot ; « piece » est le nom exact de la pièce. Si les pièces ne disent rien du point, utilise "a_verifier" ou tais-toi.
+- Sois BREF : ta réponse entière tient en quelques lignes. N'écris rien en dehors de l'objet JSON : ni raisonnement, ni explication, ni résumé de ce que tu as lu.
+- N'invente jamais le contenu d'une pièce. « extrait » est un passage court recopié mot pour mot, DEUX LIGNES AU PLUS (250 caractères) : ne recopie jamais un paragraphe entier ; « piece » est le nom exact de la pièce. Si les pièces ne disent rien du point, utilise "a_verifier" ou tais-toi.
 - Type "loi" : expose la règle en une phrase. Ne remplis « article » (par exemple « article 1589 du Code civil ») que si tu es certain à la fois du numéro et du contenu ; dans le doute, laisse « article » vide et décris seulement la règle. Tu cites de mémoire : le notaire vérifiera.
 - Page : dans une pièce, un repère « [page N] » précède le texte de la page N ; un passage porte sa page. Quand tu la connais, ajoute-la au nom dans « piece » (par exemple « Copropriété / règlement.pdf, p. 12 »).
 - PASSAGES (quand ils te sont fournis) : le dossier est volumineux et tu n'en vois que des extraits choisis automatiquement, en plus du projet d'acte. Ne conclus JAMAIS qu'une pièce ou le dossier « ne dit rien » d'un point : ce que tu ne vois pas peut exister. Dans ce cas, utilise "a_verifier" ou tais-toi.
@@ -95,7 +106,7 @@ Règles impératives :
 DOCUMENTATION DE L'ÉTUDE (quand elle t'est fournie) : extraits de doctrine, de notes et d'articles choisis automatiquement d'après ce qui vient d'être dit. Ils éclairent le DROIT ; ils ne prouvent aucun fait du dossier et ne remplacent pas le texte en vigueur.
 - Si un extrait confirme, nuance ou contredit ce qui vient d'être dit, donne un élément de type "doc" : « extrait » recopié mot pour mot, « piece » = le titre du document (et la page quand elle est indiquée), « texte » = ce qu'il faut en retenir en une phrase.
 - Quand un extrait confirme ou contredit une règle que tu as déjà citée de mémoire (voir les commentaires déjà donnés), donne-le : ce n'est pas une répétition, c'est la source qui manquait.
-- Un extrait qui ne se rapporte pas vraiment au point débattu est ignoré. Sans bloc de documentation, n'utilise jamais le type "doc".
+- Un extrait qui ne se rapporte pas vraiment au point débattu est ignoré EN SILENCE : n'en parle pas, n'explique pas pourquoi tu l'écartes. La plupart du temps, la documentation jointe ne donnera lieu à aucun élément. Sans bloc de documentation, n'utilise jamais le type "doc".
 
 PAGE AFFICHÉE À L'ÉCRAN (quand elle t'est fournie) : c'est le texte de l'acte ou du document que les participants font défiler dans la visio, lu automatiquement à l'écran. Cette lecture peut contenir des erreurs de caractères (lettres ou chiffres mal reconnus, coupures de lignes).
 - Compare-la aux pièces, en particulier au projet d'acte reçu : signale toute clause ajoutée, supprimée ou modifiée, tout chiffre, date, nom ou condition qui diffère ("contredit").
@@ -133,13 +144,30 @@ Aucune confirmation, aucune question, aucun rappel général de droit, aucun con
   }
 };
 
+// v0.21 — d'une réponse coupée ou mal formée, tire les objets COMPLETS du tableau « elements » (lecture caractère par caractère,
+// en respectant les chaînes et les accolades) ; l'objet resté inachevé à la coupure est abandonné.
+function elementsComplets(texte) {
+  const t = String(texte || ""), debut = t.indexOf("["), out = [];
+  if (debut < 0) return out;
+  let prof = 0, chaine = false, echappe = false, depart = -1;
+  for (let i = debut + 1; i < t.length; i++) {
+    const c = t[i];
+    if (chaine) { if (echappe) echappe = false; else if (c === "\\") echappe = true; else if (c === '"') chaine = false; continue; }
+    if (c === '"') chaine = true;
+    else if (c === "{") { if (prof === 0) depart = i; prof++; }
+    else if (c === "}") { prof--; if (prof === 0 && depart >= 0) { try { out.push(JSON.parse(t.slice(depart, i + 1))); } catch (e) {} depart = -1; } }
+    else if (c === "]" && prof === 0) break;
+  }
+  return out;
+}
+
 function lignes(tab) {
   return (Array.isArray(tab) ? tab : []).map((p) => `[${String(p.h || "").slice(0, 8)}] ${String(p.t || "").slice(0, 2000)}`).join("\n");
 }
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.20", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.21", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -184,7 +212,7 @@ module.exports = async function handler(req, res) {
   const debutDoc = Date.now();
   const attenteDoc = sqlDoc && propos.trim()
     ? Promise.race([
-        chercherDoc(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "", 6).then((l) => { temoin.etat = "faite"; return l; }, () => { temoin.etat = "erreur"; return []; }),
+        chercherDoc(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "", 4).then((l) => { temoin.etat = "faite"; return l; }, () => { temoin.etat = "erreur"; return []; }),
         new Promise((r) => setTimeout(() => { if (temoin.etat === "cherche") temoin.etat = "abandonnee"; r([]); }, DELAI_DOC_MS))
       ]).then((l) => { temoin.ms = Date.now() - debutDoc; return l; })
     : Promise.resolve([]);
@@ -212,7 +240,7 @@ module.exports = async function handler(req, res) {
   let totalDoc = 0;
   const trouves = await attenteDoc;
   const docs = trouves.map((d) => {
-    const t = String(d.texte || "").slice(0, Math.max(0, MAX_DOC - totalDoc)); totalDoc += t.length;
+    const t = String(d.texte || "").slice(0, Math.min(MAX_PASSAGE_DOC, Math.max(0, MAX_DOC - totalDoc))); totalDoc += t.length;
     return t ? `<document titre="${String(d.titre || "").slice(0, 240).replace(/"/g, "'")}" rayon="${RAYONS[d.rayon] || ""}"${Number(d.page) > 0 ? ` page="${Number(d.page)}"` : ""}>\n${t}\n</document>` : "";
   }).filter(Boolean);
   if (docs.length) contenu.push({ type: "text", text: "DOCUMENTATION DE L'ÉTUDE (extraits choisis automatiquement d'après ce qui vient d'être dit) :\n\n" + docs.join("\n\n") });
@@ -244,10 +272,16 @@ module.exports = async function handler(req, res) {
   const texte = (d.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").replace(/```json|```/g, "").trim();
   const TYPES = ["projet", "dossier", "loi", "vigilance", "doc"], VERDICTS = ["confirme", "contredit", "a_verifier", "question"];
   let elements = [];
+  const coupee = d.stop_reason === "max_tokens";
+  let recuperes = false;
   try {
-    const a = texte.indexOf("{"), b = texte.lastIndexOf("}");
-    const o = JSON.parse(texte.slice(a, b + 1));
-    elements = (Array.isArray(o.elements) ? o.elements : [])
+    let bruts;
+    try {
+      const a = texte.indexOf("{"), b = texte.lastIndexOf("}");
+      const o = JSON.parse(texte.slice(a, b + 1));
+      bruts = Array.isArray(o.elements) ? o.elements : [];
+    } catch (e) { bruts = elementsComplets(texte); recuperes = bruts.length > 0; }   // réponse coupée ou entourée de texte : on sauve ce qui est entier
+    elements = bruts
       .filter((c) => c && c.texte)
       .map((c) => ({
         type: TYPES.includes(c.type) ? c.type : "vigilance",
@@ -272,12 +306,14 @@ module.exports = async function handler(req, res) {
     texte: c.texte, repere: c.repere, piece: c.piece, extrait: c.extrait
   }));
   const u = d.usage || {};
+  console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères" + (recuperes ? ", éléments récupérés un à un" : ""));
   console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s)");
   res.status(200).json({
     elements,
     commentaires,
     situation,
     documentation: docs.length,
+    reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0 },
     doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
     duree_ms: Date.now() - debut,
     modele: MODELE,
