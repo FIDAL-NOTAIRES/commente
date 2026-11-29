@@ -1,7 +1,7 @@
 {
   "regions": ["cdg1"],
   "functions": {
-    "api/commente.js": { "maxDuration": 30 },
-    "api/documentation.js": { "maxDuration": 30 }
+    "api/commente.js": { "maxDuration": 60 },
+    "api/documentation.js": { "maxDuration": 60 }
   }
 }
