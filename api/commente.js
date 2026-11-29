@@ -1,4 +1,10 @@
-// COMMENTE — v0.17 (28/11/2026 nuit) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.19 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.19 : la recherche dans la DOCUMENTATION ne part plus des seules dernières phrases. Premier essai réel (JFD, 29/11) : la parole
+// arrive par bribes (« en meublé », « des étudiants ») et ne reprend pas les mots de la doctrine (« studio de 8 m² » contre
+// « logement décent, surface habitable ») ; rien ne ressortait. La recherche s'appuie désormais aussi sur les éléments déjà donnés
+// (qui portent le vocabulaire juridique : la règle citée de mémoire appelle sa confirmation dans la documentation), sur le fil récent
+// de la conversation et sur la page qui vient de s'afficher à l'écran. La documentation peut donc arriver une analyse plus tard.
+// (historique) v0.17 (28/11/2026 nuit) :
 // v0.17 : DOCUMENTATION DE L'ÉTUDE. Quand la base de documentation est branchée (voir api/_base.js), les passages qui se rapportent
 // à ce qui vient d'être dit sont joints à l'analyse (six au plus, le rayon du type d'acte en cours d'abord) ; le modèle peut alors
 // donner un élément de type "doc" (deux au plus), avec l'extrait mot pour mot, le titre du document et la page. Si la base
@@ -84,6 +90,7 @@ Règles impératives :
 
 DOCUMENTATION DE L'ÉTUDE (quand elle t'est fournie) : extraits de doctrine, de notes et d'articles choisis automatiquement d'après ce qui vient d'être dit. Ils éclairent le DROIT ; ils ne prouvent aucun fait du dossier et ne remplacent pas le texte en vigueur.
 - Si un extrait confirme, nuance ou contredit ce qui vient d'être dit, donne un élément de type "doc" : « extrait » recopié mot pour mot, « piece » = le titre du document (et la page quand elle est indiquée), « texte » = ce qu'il faut en retenir en une phrase.
+- Quand un extrait confirme ou contredit une règle que tu as déjà citée de mémoire (voir les commentaires déjà donnés), donne-le : ce n'est pas une répétition, c'est la source qui manquait.
 - Un extrait qui ne se rapporte pas vraiment au point débattu est ignoré. Sans bloc de documentation, n'utilise jamais le type "doc".
 
 PAGE AFFICHÉE À L'ÉCRAN (quand elle t'est fournie) : c'est le texte de l'acte ou du document que les participants font défiler dans la visio, lu automatiquement à l'écran. Cette lecture peut contenir des erreurs de caractères (lettres ou chiffres mal reconnus, coupures de lignes).
@@ -128,7 +135,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.17", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.19", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -161,7 +168,13 @@ module.exports = async function handler(req, res) {
 
   const situation = corps && SITUATIONS[corps.situation] ? corps.situation : "";
   // v0.17 : la documentation de l'étude, cherchée pendant que le reste du message se prépare
-  const propos = nouvelles.map((p) => String((p && p.t) || "")).join(" ").slice(0, 3000);
+  // v0.19 : dans l'ordre, ce qui vient d'être dit, les derniers éléments donnés, le fil récent, la page nouvellement affichée
+  const propos = [
+    nouvelles.map((p) => String((p && p.t) || "")).join(" ").slice(0, 3000),
+    (Array.isArray(corps.deja) ? corps.deja : []).slice(-4).map((t) => String(t).slice(0, 400)).join(" "),
+    (Array.isArray(corps.fil) ? corps.fil : []).slice(-8).map((p) => String((p && p.t) || "")).join(" ").slice(0, 2000),
+    ecran && ecran.nouvelle ? ecran.texte.slice(0, 1500) : ""
+  ].join(" ");
   const sqlDoc = base();
   const attenteDoc = sqlDoc && propos.trim()
     ? Promise.race([chercherDoc(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "", 6).catch(() => []), new Promise((r) => setTimeout(() => r([]), DELAI_DOC_MS))])
