@@ -51,7 +51,7 @@ function motsUtiles(texte, max) {
 // passages de la documentation qui se rapportent à ce qui vient d'être dit ; le rayon du type d'acte en cours passe devant.
 // Un passage n'est retenu que s'il partage au moins TROIS mots utiles avec le propos : mieux vaut rien qu'un extrait hors sujet.
 async function chercherDoc(sql, propos, rayon, max) {
-  const mots = motsUtiles(propos, 28);
+  const mots = motsUtiles(propos, 40);
   if (mots.length < 3) return [];
   const requete = mots.join(" | "), r = RAYONS[rayon] ? rayon : "";
   let lignes;
