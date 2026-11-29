@@ -1,4 +1,12 @@
-// COMMENTE — v0.21 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.22 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.22 : la VRAIE cause des délais et des réponses coupées, lue au journal de la v0.21 : le modèle (Claude Haiku 5.5) RÉFLÉCHIT
+// avant de répondre, par défaut, et cette réflexion compte dans le plafond de longueur. Mesures du 29/11 : 864 jetons facturés pour
+// 629 caractères de réponse, puis 1 700 jetons (le plafond) pour 103 caractères — la réflexion avait tout pris. Deux mesures :
+//   1) la réflexion préalable est COUPÉE (thinking « disabled », documentation Anthropic du modèle) ; si le service refuse ce
+//      réglage, l'appel est rejoué une fois sans lui, pour ne jamais perdre l'analyse ;
+//   2) le journal note les jetons de réflexion à part (nombre de blocs et part estimée), sans aucun contenu.
+// Le plafond passe de 1 700 à 2 000 jetons, par simple marge. Les mesures de la v0.21 sont gardées.
+// (historique) v0.21 (29/11/2026) :
 // v0.21 : correctif après lecture du journal du 29/11 (v0.20). Dès que six passages de documentation étaient joints, le modèle mettait
 // dix secondes à répondre et AUCUN élément ne s'affichait : sa réponse, trop longue, était coupée au plafond et devenait illisible
 // (hypothèse la plus probable : dix secondes de rédaction, c'est le plafond de 1 700 jetons). Quatre mesures :
@@ -167,7 +175,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.21", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.22", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -254,14 +262,23 @@ module.exports = async function handler(req, res) {
   }
 
   const debut = Date.now();
-  let r, d;
+  let r, d, reflexionCoupee = true;
   try {
-    r = await fetch("https://api.anthropic.com/v1/messages", {
+    // v0.22 : sans réflexion préalable ; en cas de refus du réglage (erreur 400), un second appel sans lui
+    const appel = (sansReflexion) => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODELE, max_tokens: 1700, system: CONSIGNES, messages: [{ role: "user", content: contenu }] })
+      body: JSON.stringify(Object.assign({ model: MODELE, max_tokens: 2000, system: CONSIGNES, messages: [{ role: "user", content: contenu }] },
+        sansReflexion ? { thinking: { type: "disabled" } } : {}))
     });
+    r = await appel(true);
     d = await r.json().catch(() => ({}));
+    if (r.status === 400) {
+      console.log("réglage « sans réflexion » refusé par le service : appel rejoué sans lui");
+      reflexionCoupee = false;
+      r = await appel(false);
+      d = await r.json().catch(() => ({}));
+    }
   } catch (e) {
     res.status(502).json({ erreur: "Le service d'analyse ne répond pas." }); return;
   }
@@ -306,14 +323,16 @@ module.exports = async function handler(req, res) {
     texte: c.texte, repere: c.repere, piece: c.piece, extrait: c.extrait
   }));
   const u = d.usage || {};
-  console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères" + (recuperes ? ", éléments récupérés un à un" : ""));
+  const blocsReflexion = (d.content || []).filter((b) => b.type === "thinking" || b.type === "redacted_thinking").length;
+  console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères"
+    + " ; réflexion " + (reflexionCoupee ? "coupée" : "NON coupée") + ", " + blocsReflexion + " bloc(s)" + (recuperes ? ", éléments récupérés un à un" : ""));
   console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s)");
   res.status(200).json({
     elements,
     commentaires,
     situation,
     documentation: docs.length,
-    reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0 },
+    reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0, reflexion: !reflexionCoupee || blocsReflexion > 0 },
     doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
     duree_ms: Date.now() - debut,
     modele: MODELE,
