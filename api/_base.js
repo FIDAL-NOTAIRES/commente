@@ -49,7 +49,9 @@ function motsUtiles(texte, max) {
 }
 
 // passages de la documentation qui se rapportent à ce qui vient d'être dit ; le rayon du type d'acte en cours passe devant.
-// Un passage n'est retenu que s'il partage au moins TROIS mots utiles avec le propos : mieux vaut rien qu'un extrait hors sujet.
+// Un passage n'est retenu que s'il partage assez de mots utiles avec le propos : mieux vaut rien qu'un extrait hors sujet.
+// v0.21 : le seuil monte avec la longueur du propos (trois mots communs pour un propos court, quatre à partir de neuf mots utiles,
+// cinq à partir de seize) — avec quarante mots de recherche, trois mots communs se trouvaient dans presque n'importe quel passage.
 async function chercherDoc(sql, propos, rayon, max) {
   const mots = motsUtiles(propos, 40);
   if (mots.length < 3) return [];
@@ -62,7 +64,8 @@ async function chercherDoc(sql, propos, rayon, max) {
       ORDER BY ts_rank_cd(p.tsv, q) * (CASE WHEN d.rayon = ${r} THEN 2 ELSE 1 END) DESC LIMIT 24`;
   } catch (e) { if (tableAbsente(e)) return []; throw e; }
   const racines = mots.map((m) => sansAccent(m).slice(0, 6));
-  return lignes.filter((l) => { const t = sansAccent(l.texte); return racines.filter((x) => t.includes(x)).length >= 3; }).slice(0, max || 6);
+  const seuil = mots.length >= 16 ? 5 : mots.length >= 9 ? 4 : 3;
+  return lignes.filter((l) => { const t = sansAccent(l.texte); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 4);
 }
 
 module.exports = { base, preparer, chercherDoc, motsUtiles, tableAbsente, RAYONS };
