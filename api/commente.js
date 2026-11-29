@@ -1,4 +1,8 @@
-// COMMENTE — v0.19 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.20 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.20 : TÉMOIN de la recherche dans la documentation. La réponse dit combien de passages ont été joints, de quels documents,
+// et le temps pris par la recherche (ou qu'elle a été abandonnée après une seconde et demie) ; une ligne, sans aucun propos ni
+// nom, est aussi écrite au journal de la fonction. But : savoir, quand rien ne ressort, si c'est la recherche ou le modèle.
+// (historique) v0.19 (29/11/2026) :
 // v0.19 : la recherche dans la DOCUMENTATION ne part plus des seules dernières phrases. Premier essai réel (JFD, 29/11) : la parole
 // arrive par bribes (« en meublé », « des étudiants ») et ne reprend pas les mots de la doctrine (« studio de 8 m² » contre
 // « logement décent, surface habitable ») ; rien ne ressortait. La recherche s'appuie désormais aussi sur les éléments déjà donnés
@@ -135,7 +139,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.19", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.20", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -176,8 +180,13 @@ module.exports = async function handler(req, res) {
     ecran && ecran.nouvelle ? ecran.texte.slice(0, 1500) : ""
   ].join(" ");
   const sqlDoc = base();
+  const temoin = { branchee: !!sqlDoc, ms: 0, etat: sqlDoc ? "cherche" : "sans base" };
+  const debutDoc = Date.now();
   const attenteDoc = sqlDoc && propos.trim()
-    ? Promise.race([chercherDoc(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "", 6).catch(() => []), new Promise((r) => setTimeout(() => r([]), DELAI_DOC_MS))])
+    ? Promise.race([
+        chercherDoc(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "", 6).then((l) => { temoin.etat = "faite"; return l; }, () => { temoin.etat = "erreur"; return []; }),
+        new Promise((r) => setTimeout(() => { if (temoin.etat === "cherche") temoin.etat = "abandonnee"; r([]); }, DELAI_DOC_MS))
+      ]).then((l) => { temoin.ms = Date.now() - debutDoc; return l; })
     : Promise.resolve([]);
   const contenu = [];
   contenu.push({
@@ -201,7 +210,8 @@ module.exports = async function handler(req, res) {
       + "\n\nCE QUI VIENT D'ÊTRE DIT (à commenter s'il y a lieu) :\n" + (lignes(nouvelles) || "(rien de nouveau)")
   });
   let totalDoc = 0;
-  const docs = (await attenteDoc).map((d) => {
+  const trouves = await attenteDoc;
+  const docs = trouves.map((d) => {
     const t = String(d.texte || "").slice(0, Math.max(0, MAX_DOC - totalDoc)); totalDoc += t.length;
     return t ? `<document titre="${String(d.titre || "").slice(0, 240).replace(/"/g, "'")}" rayon="${RAYONS[d.rayon] || ""}"${Number(d.page) > 0 ? ` page="${Number(d.page)}"` : ""}>\n${t}\n</document>` : "";
   }).filter(Boolean);
@@ -262,11 +272,13 @@ module.exports = async function handler(req, res) {
     texte: c.texte, repere: c.repere, piece: c.piece, extrait: c.extrait
   }));
   const u = d.usage || {};
+  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s)");
   res.status(200).json({
     elements,
     commentaires,
     situation,
     documentation: docs.length,
+    doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
     duree_ms: Date.now() - debut,
     modele: MODELE,
     cache: { lu: u.cache_read_input_tokens || 0, ecrit: u.cache_creation_input_tokens || 0 }
