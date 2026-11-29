@@ -1,4 +1,13 @@
-// COMMENTE — v0.22 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.23 (29/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.23 : REDITES. Essai réel du 29/11 (v0.22, délai revenu à 2 s) : 28 éléments en 45 secondes, dont la règle des 9 m² donnée
+// dix fois et la même question six fois ; le journal des alertes portait cinq fois la même alerte. La consigne ne suffit pas :
+//   1) le SERVEUR écarte lui-même les redites (api/_redites.js) : un élément dont les mots utiles se retrouvent pour moitié dans
+//      un élément déjà donné est écarté (six dixièmes pour une question, deux tiers pour un « contredit ») ; un extrait de la documentation n'est donné qu'UNE fois ;
+//   2) consigne resserrée : un point n'est donné qu'une fois dans tout le rendez-vous ; un fragment de phrase ne donne rien ;
+//      le modèle voit les trente derniers éléments déjà donnés (douze auparavant) ;
+//   3) un élément qui cite un document de la documentation est rangé « Documentation », même si le modèle l'a étiqueté « loi » ;
+//   4) le journal compte les redites écartées.
+// (historique) v0.22 (29/11/2026) :
 // v0.22 : la VRAIE cause des délais et des réponses coupées, lue au journal de la v0.21 : le modèle (Claude Haiku 5.5) RÉFLÉCHIT
 // avant de répondre, par défaut, et cette réflexion compte dans le plafond de longueur. Mesures du 29/11 : 864 jetons facturés pour
 // 629 caractères de réponse, puis 1 700 jetons (le plafond) pour 103 caractères — la réflexion avait tout pris. Deux mesures :
@@ -67,6 +76,7 @@
 
 const { verifierPersonne } = require("./_acces.js");
 const { base, chercherDoc, RAYONS } = require("./_base.js");
+const { redite } = require("./_redites.js");
 
 const MODELE = process.env.COMMENTE_MODELE || "claude-haiku-5-5";
 const MAX_PIECES = 400000;   // caractères, toutes pièces confondues
@@ -100,7 +110,8 @@ Quand un fait vérifiable ou un point important est énoncé (prix, date, surfac
 - ARTICLES : quelle règle de droit s'applique ?
 Donne un élément par source qui a réellement quelque chose à dire ; n'en fabrique pas pour remplir une colonne. Deux sources qui se contredisent entre elles (le projet dit une chose, une autre pièce en dit une autre) : signale-le dans les deux, c'est précieux.
 Une confirmation est utile sur un point important ; elle est inutile sur une banalité. Commence par les contradictions.
-Si rien de ce qui vient d'être dit n'est vérifiable ni notable, ne renvoie rien. Ne répète jamais un élément déjà donné.
+Si rien de ce qui vient d'être dit n'est vérifiable ni notable, ne renvoie rien.
+UN POINT N'EST DONNÉ QU'UNE FOIS dans tout le rendez-vous. Avant chaque élément, relis les COMMENTAIRES DÉJÀ DONNÉS : si le même point, la même règle ou la même question y figure déjà, même formulé autrement, tais-toi. Ne redonne un point que si un FAIT NOUVEAU vient d'être dit à son sujet. Un fragment de phrase sans fait nouveau (« dans », « et on reste », « donc ») ne donne lieu à aucun élément : réponds {"elements":[]}. La plupart du temps, la bonne réponse compte zéro ou un élément.
 
 Règles impératives :
 - Sois BREF : ta réponse entière tient en quelques lignes. N'écris rien en dehors de l'objet JSON : ni raisonnement, ni explication, ni résumé de ce que tu as lu.
@@ -113,7 +124,8 @@ Règles impératives :
 
 DOCUMENTATION DE L'ÉTUDE (quand elle t'est fournie) : extraits de doctrine, de notes et d'articles choisis automatiquement d'après ce qui vient d'être dit. Ils éclairent le DROIT ; ils ne prouvent aucun fait du dossier et ne remplacent pas le texte en vigueur.
 - Si un extrait confirme, nuance ou contredit ce qui vient d'être dit, donne un élément de type "doc" : « extrait » recopié mot pour mot, « piece » = le titre du document (et la page quand elle est indiquée), « texte » = ce qu'il faut en retenir en une phrase.
-- Quand un extrait confirme ou contredit une règle que tu as déjà citée de mémoire (voir les commentaires déjà donnés), donne-le : ce n'est pas une répétition, c'est la source qui manquait.
+- Quand un extrait confirme ou contredit une règle que tu as déjà citée de mémoire (voir les commentaires déjà donnés), donne-le UNE fois : c'est la source qui manquait. Un extrait déjà donné n'est jamais redonné.
+- N'attribue pas un extrait à un texte que l'extrait ne nomme pas : la documentation réunit plusieurs textes (décret, règlement sanitaire, circulaire) ; si tu ne sais pas duquel vient l'extrait, laisse « article » vide.
 - Un extrait qui ne se rapporte pas vraiment au point débattu est ignoré EN SILENCE : n'en parle pas, n'explique pas pourquoi tu l'écartes. La plupart du temps, la documentation jointe ne donnera lieu à aucun élément. Sans bloc de documentation, n'utilise jamais le type "doc".
 
 PAGE AFFICHÉE À L'ÉCRAN (quand elle t'est fournie) : c'est le texte de l'acte ou du document que les participants font défiler dans la visio, lu automatiquement à l'écran. Cette lecture peut contenir des erreurs de caractères (lettres ou chiffres mal reconnus, coupures de lignes).
@@ -175,7 +187,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.22", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.23", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -236,7 +248,7 @@ module.exports = async function handler(req, res) {
       text: "PASSAGES DES AUTRES PIÈCES (dossier volumineux : extraits choisis automatiquement d'après ce qui vient d'être dit ; le reste du dossier ne t'est pas montré) :\n\n" + blocPassages
     });
   }
-  const deja = (Array.isArray(corps.deja) ? corps.deja : []).slice(-12).map((t) => "- " + String(t).slice(0, 400)).join("\n");
+  const deja = (Array.isArray(corps.deja) ? corps.deja : []).slice(-30).map((t) => "- " + String(t).slice(0, 260)).join("\n");
   contenu.push({
     type: "text",
     text: "CONTEXTE DONNÉ PAR LE NOTAIRE : " + (String(corps.contexte || "").slice(0, 1500) || "(non précisé)")
@@ -290,7 +302,8 @@ module.exports = async function handler(req, res) {
   const TYPES = ["projet", "dossier", "loi", "vigilance", "doc"], VERDICTS = ["confirme", "contredit", "a_verifier", "question"];
   let elements = [];
   const coupee = d.stop_reason === "max_tokens";
-  let recuperes = false;
+  let recuperes = false, redites = 0;
+  const cle = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/^(soit|ou|et) /, "");
   try {
     let bruts;
     try {
@@ -313,6 +326,24 @@ module.exports = async function handler(req, res) {
     elements = elements.filter((c) => c.type !== "doc" || (docs.length && c.extrait && c.piece));
     // v0.14 : en signature, seuls les écarts passent (ni confirmation ni question), quoi que réponde le modèle
     if (situation === "signature") elements = elements.filter((c) => c.verdict === "contredit" || c.verdict === "a_verifier");
+    // v0.23 : un élément qui cite un document de la documentation est rangé « Documentation »
+    const titresDoc = trouves.map((x) => cle(x.titre)).filter((t) => t.length >= 6);
+    elements.forEach((c) => { if (c.type !== "doc" && c.extrait && c.piece && titresDoc.some((t) => cle(c.piece).startsWith(t))) c.type = "doc"; });
+    // v0.23 : redites écartées par le serveur — même extrait de documentation, ou mêmes mots utiles qu'un élément déjà donné
+    const anciens = (Array.isArray(corps.deja) ? corps.deja : []).slice(-200).map((t) => String(t).slice(0, 600));
+    const pageRecente = Array.isArray(corps.dejaExtraits);
+    const extraitsVus = (pageRecente ? corps.dejaExtraits : []).slice(-200).map(cle).filter((e) => e.length >= 20);
+    const avant = elements.length;
+    elements = elements.filter((c) => {
+      const e = cle(c.extrait);
+      if (c.type === "doc" && pageRecente) {
+        if (e.length >= 20 && extraitsVus.some((v) => v.includes(e) || e.includes(v))) return false;
+        extraitsVus.push(e); anciens.push(c.texte); return true;
+      }
+      if (redite(c.texte, anciens, c.type === "doc" ? 0.7 : c.verdict === "contredit" ? 0.66 : c.verdict === "question" ? 0.6 : 0.5)) return false;
+      anciens.push(c.texte); return true;
+    });
+    redites = avant - elements.length;
     // au plus deux éléments par type, quatre tirés du dossier (projet, autres pièces, vigilance), six en tout
     const parType = {}; let duDossier = 0;
     elements = elements.filter((c) => (parType[c.type] = (parType[c.type] || 0) + 1) <= 2)
@@ -326,12 +357,13 @@ module.exports = async function handler(req, res) {
   const blocsReflexion = (d.content || []).filter((b) => b.type === "thinking" || b.type === "redacted_thinking").length;
   console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères"
     + " ; réflexion " + (reflexionCoupee ? "coupée" : "NON coupée") + ", " + blocsReflexion + " bloc(s)" + (recuperes ? ", éléments récupérés un à un" : ""));
-  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s)");
+  console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s)");
   res.status(200).json({
     elements,
     commentaires,
     situation,
     documentation: docs.length,
+    redites,
     reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0, reflexion: !reflexionCoupee || blocsReflexion > 0 },
     doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
     duree_ms: Date.now() - debut,
