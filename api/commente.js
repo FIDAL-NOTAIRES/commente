@@ -1,4 +1,9 @@
-// COMMENTE — v0.28 (30/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.29 (30/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.29 : MONETA, arbitrages de JFD du 30/11 (vocal). Chaque élément « moneta » porte la clause ÉTOILE de sa rubrique et ses VARIANTES
+// (mots distinctifs, texte au clic) ; la réponse porte aussi, en moneta.reperes, les étoiles jointes (affichées même sans écart) et la
+// rubrique SANS étoile la plus proche, s'il y en a une. Seules les étoiles sont jointes à l'analyse ; les variantes ne le sont jamais.
+// Une clause d'un autre type d'acte reste possible si elle colle au propos (déjà le cas depuis la v0.28 : le type en cours passe devant).
+// (historique) v0.28 (30/11/2026) :
 // v0.28 : PONT MONETA. Les clauses ÉTOILES de MONETA (rédaction de référence de l'étude, relevées par api/moneta.js) qui se
 // rapportent à ce qui se dit sont jointes (deux au plus) ; un nouveau type d'élément, "moneta", relève l'écart entre ce qui se
 // dit ou figure au projet et la clause étoile, et va dans la colonne MONETA de la page. Aussi en préparation du rendez-vous.
@@ -102,7 +107,7 @@
 // sans connexion valide ou sans droit sur COMMENTE, elle refuse et la clé d'analyse n'est jamais sollicitée.
 
 const { verifierPersonne } = require("./_acces.js");
-const { base, chercherDoc, chercherAlertes, chercherEtoiles, RAYONS } = require("./_base.js");
+const { base, chercherDoc, chercherAlertes, chercherEtoiles, variantesDe, chercherSansEtoile, RAYONS } = require("./_base.js");
 const { redite } = require("./_redites.js");
 
 const MODELE = process.env.COMMENTE_MODELE || "claude-haiku-5-5";
@@ -261,7 +266,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.28", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.29", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -323,6 +328,10 @@ module.exports = async function handler(req, res) {
   const attenteEtoiles = sqlDoc && proposHisto.trim()
     ? Promise.race([chercherEtoiles(sqlDoc, proposHisto, RAYONS[corps.rayon] ? corps.rayon : "", prepa ? 4 : 2).catch(() => []), new Promise((r) => setTimeout(() => r([]), DELAI_DOC_MS))])
     : Promise.resolve([]);
+  // v0.29 : une rubrique de MONETA SANS étoile qui colle nettement au propos (pendant l'échange seulement ; jamais jointe à l'analyse)
+  const attenteSansEtoile = sqlDoc && propos.trim() && !prepa
+    ? Promise.race([chercherSansEtoile(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "").catch(() => null), new Promise((r) => setTimeout(() => r(null), DELAI_DOC_MS))])
+    : Promise.resolve(null);
   // v0.26 : les cas de refus de signer retenus par le notaire pour ce type d'acte
   const refus = (Array.isArray(corps.refus) ? corps.refus : []).map((t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 220)).filter((t) => t.length >= 4).slice(0, 20);
   const contenu = [];
@@ -477,6 +486,26 @@ module.exports = async function handler(req, res) {
   console.log("réponse du modèle : " + (coupee ? "COUPÉE au plafond" : "complète") + ", " + (u.output_tokens || 0) + " jetons, " + texte.length + " caractères"
     + " ; réflexion " + (reflexionCoupee ? "coupée" : "NON coupée") + ", " + blocsReflexion + " bloc(s)" + (recuperes ? ", éléments récupérés un à un" : ""));
   console.log("analyse : documentation " + temoin.etat + " en " + temoin.ms + " ms, " + docs.length + " passage(s) joint(s), " + elements.filter((c) => c.type === "doc").length + " retenu(s) ; modèle " + (Date.now() - debut) + " ms ; " + elements.length + " élément(s), " + redites + " redite(s) écartée(s) ; " + ouverts.length + " point(s) ouvert(s) envoyé(s), " + fermetures.length + " réponse(s) dont " + fermetures.filter((f) => f.issue === "leve").length + " levée(s) et " + fermetures.filter((f) => f.issue === "maintenu").length + " maintenue(s), " + elements.filter((c) => c.gravite === "bloquante").length + " obstacle(s)" + " ; " + histo.length + " alerte(s) passée(s) jointe(s), " + etoiles.length + " clause(s) étoile(s) jointe(s), " + refus.length + " cas de refus" + (prepa ? " ; PRÉPARATION" : ""));
+  // v0.29 : l'ÉTOILE et ses VARIANTES (repliées, par mots distinctifs) pour la colonne MONETA (arbitrages de JFD du 30/11/2026).
+  // Chaque élément « moneta » reçoit la clause étoile de sa rubrique ; la page reçoit aussi, en « reperes », les étoiles jointes
+  // (la rédaction de référence sur le point débattu, même sans écart) et, s'il y en a une, la rubrique sans étoile la plus proche.
+  const reperes = [];
+  try {
+    const sansEtoile = await attenteSansEtoile;
+    const cles = etoilesTrouvees.map((e) => ({ type_moneta: e.type_moneta, rubrique: e.rubrique }));
+    if (sansEtoile && !cles.some((k) => k.type_moneta === sansEtoile.type_moneta && k.rubrique === sansEtoile.rubrique)) cles.push(sansEtoile);
+    const vars = sqlDoc && cles.length ? await Promise.race([variantesDe(sqlDoc, cles).catch(() => ({})), new Promise((r) => setTimeout(() => r({}), DELAI_DOC_MS))]) : {};
+    const sansA = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    etoilesTrouvees.forEach((e) => reperes.push({ rubrique: e.rubrique, type_moneta: e.type_moneta, titre: e.titre, article: e.article, etoile: String(e.texte).slice(0, 2500), variantes: vars[e.type_moneta + "|" + e.rubrique] || [] }));
+    if (sansEtoile && (vars[sansEtoile.type_moneta + "|" + sansEtoile.rubrique] || []).length)
+      reperes.push({ rubrique: sansEtoile.rubrique, type_moneta: sansEtoile.type_moneta, titre: sansEtoile.titre, article: sansEtoile.article, etoile: "", sans_etoile: true, variantes: vars[sansEtoile.type_moneta + "|" + sansEtoile.rubrique] });
+    elements.forEach((c) => {
+      if (c.type !== "moneta" || !etoilesTrouvees.length) return;
+      const p = sansA(c.piece);
+      const e = etoilesTrouvees.find((x) => p.includes(sansA(x.rubrique))) || etoilesTrouvees.find((x) => x.titre && p.includes(sansA(x.titre).slice(0, 40))) || etoilesTrouvees[0];
+      c.rubrique = e.rubrique; c.etoile = String(e.texte).slice(0, 2500); c.variantes = vars[e.type_moneta + "|" + e.rubrique] || [];
+    });
+  } catch (x) { /* le complément MONETA ne bloque jamais l'analyse */ }
   res.status(200).json({
     elements,
     commentaires,
@@ -486,7 +515,7 @@ module.exports = async function handler(req, res) {
     fermetures,
     preparation: prepa,
     historique: histo.length,
-    moneta: { jointes: etoiles.length, rubriques: etoilesTrouvees.map((e) => e.rubrique), retenus: elements.filter((c) => c.type === "moneta").length },
+    moneta: { jointes: etoiles.length, rubriques: etoilesTrouvees.map((e) => e.rubrique), retenus: elements.filter((c) => c.type === "moneta").length, reperes },
     reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0, reflexion: !reflexionCoupee || blocsReflexion > 0 },
     doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
     duree_ms: Date.now() - debut,
