@@ -95,32 +95,74 @@ async function chercherAlertes(sql, propos, rayon, max) {
   return lignes.filter((l) => { const t = sansAccent(l.theme + " " + l.propos + " " + l.alerte); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 2);
 }
 
-// ---------- v0.28 : CLAUSES ÉTOILES DE MONETA (pont du 30/11/2026) ----------
-// Copie de travail des seules clauses ÉTOILES de MONETA (la rédaction de référence de l'étude, choisie à la main dans MONETA),
-// relevée sur le Drive par api/moneta.js. MONETA reste la seule source de vérité : la table est entièrement remplacée à chaque
-// actualisation. Texte NEUTRALISÉ par MONETA ([PRIX], [VENDEUR]…) : aucun nom de client ; le texte d'origine n'est jamais repris.
+// ---------- v0.28 : CLAUSES ÉTOILES DE MONETA (pont du 30/11/2026) ; v0.29 : VARIANTES et NUAGES (arbitrages du 30/11/2026) ----------
+// Copie de travail du clausier MONETA, relevée sur le Drive par api/moneta.js. MONETA reste la seule source de vérité : les tables
+// sont entièrement remplacées à chaque actualisation (à la main ou par la ronde de nuit). Texte NEUTRALISÉ par MONETA ([PRIX],
+// [VENDEUR]…) : aucun nom de client ; le texte d'origine n'est jamais repris.
+//   moneta_etoile   : la clause ÉTOILE de chaque rubrique (rédaction de référence), seule jointe à l'analyse ;
+//   moneta_variante : les autres clauses gardées (variantes), montrées repliées sous l'étoile, par leurs seuls mots distinctifs.
+// v0.29 : le NUAGE de mots et d'idées de chaque clause (quand MONETA le fournit, champ « nuage ») entre dans la recherche.
 async function preparerEtoiles(sql) {
+  // v0.29 : la recherche porte aussi sur le nuage ; une table d'avant la v0.29 (sans nuage) est refaite (elle est remplacée à chaque relevé)
+  const col = await sql`SELECT 1 FROM information_schema.columns WHERE table_name = 'moneta_etoile' AND column_name = 'nuage'`;
+  if (!col.length) await sql`DROP TABLE IF EXISTS moneta_etoile`;
   await sql`CREATE TABLE IF NOT EXISTS moneta_etoile (
     id BIGSERIAL PRIMARY KEY, rayon TEXT NOT NULL, type_moneta TEXT NOT NULL, rubrique TEXT NOT NULL, article TEXT NOT NULL DEFAULT '',
     titre TEXT NOT NULL DEFAULT '', clause TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL, choisie_le TEXT NOT NULL DEFAULT '',
-    tsv tsvector GENERATED ALWAYS AS (to_tsvector('french', titre || ' ' || texte)) STORED)`;
+    nuage TEXT NOT NULL DEFAULT '',
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('french', titre || ' ' || texte || ' ' || nuage)) STORED)`;
   await sql`CREATE INDEX IF NOT EXISTS moneta_etoile_tsv ON moneta_etoile USING GIN (tsv)`;
+  await sql`CREATE TABLE IF NOT EXISTS moneta_variante (
+    id BIGSERIAL PRIMARY KEY, rayon TEXT NOT NULL, type_moneta TEXT NOT NULL, rubrique TEXT NOT NULL, article TEXT NOT NULL DEFAULT '',
+    titre TEXT NOT NULL DEFAULT '', clause TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL, mots JSONB NOT NULL DEFAULT '[]'::jsonb,
+    pourquoi TEXT NOT NULL DEFAULT '', avec_etoile BOOLEAN NOT NULL DEFAULT FALSE, nuage TEXT NOT NULL DEFAULT '',
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('french', titre || ' ' || texte || ' ' || nuage)) STORED)`;
+  await sql`CREATE INDEX IF NOT EXISTS moneta_variante_tsv ON moneta_variante USING GIN (tsv)`;
+  await sql`CREATE INDEX IF NOT EXISTS moneta_variante_rub ON moneta_variante (type_moneta, rubrique)`;
   await sql`CREATE TABLE IF NOT EXISTS moneta_pont (id INTEGER PRIMARY KEY, actualise_le TIMESTAMPTZ NOT NULL DEFAULT NOW(), bilan JSONB NOT NULL DEFAULT '{}'::jsonb)`;
 }
+const seuilMots = (n) => (n >= 16 ? 5 : n >= 9 ? 4 : 3);
 // clauses étoiles qui se rapportent à ce qui vient d'être dit ; celles du type d'acte en cours passent devant ; même exigence de mots communs
+// (v0.29 : le texte de rapprochement comprend le nuage, quand il existe ; une clause d'un autre type d'acte reste possible — arbitrage du 30/11)
 async function chercherEtoiles(sql, propos, rayon, max) {
   const mots = motsUtiles(propos, 40);
   if (mots.length < 3) return [];
   const requete = mots.join(" | "), r = RAYONS[rayon] ? rayon : "";
   let lignes;
   try {
-    lignes = await sql`SELECT e.rayon, e.type_moneta, e.rubrique, e.article, e.titre, e.clause, e.texte
+    lignes = await sql`SELECT e.rayon, e.type_moneta, e.rubrique, e.article, e.titre, e.clause, e.texte, e.nuage
       FROM moneta_etoile e, to_tsquery('french', ${requete}) q WHERE e.tsv @@ q
       ORDER BY ts_rank_cd(e.tsv, q) * (CASE WHEN e.rayon = ${r} THEN 3 ELSE 1 END) DESC LIMIT 12`;
   } catch (e) { if (tableAbsente(e)) return []; throw e; }
-  const racines = mots.map((m) => sansAccent(m).slice(0, 6));
-  const seuil = mots.length >= 16 ? 5 : mots.length >= 9 ? 4 : 3;
-  return lignes.filter((l) => { const t = sansAccent(l.titre + " " + l.texte); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 2);
+  const racines = mots.map((m) => sansAccent(m).slice(0, 6)), seuil = seuilMots(mots.length);
+  return lignes.filter((l) => { const t = sansAccent(l.titre + " " + l.texte + " " + (l.nuage || "")); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 2);
+}
+// v0.29 : les variantes d'une ou plusieurs rubriques (six au plus par rubrique), pour la liste repliée sous l'étoile
+async function variantesDe(sql, cles) {
+  const res = {}; if (!cles.length) return res;
+  let lignes;
+  try {
+    lignes = await sql`SELECT v.type_moneta, v.rubrique, v.clause, v.texte, v.mots, v.pourquoi FROM moneta_variante v
+      WHERE (v.type_moneta || '|' || v.rubrique) = ANY(${cles.map((k) => k.type_moneta + "|" + k.rubrique)}) ORDER BY v.id LIMIT 60`;
+  } catch (e) { if (tableAbsente(e)) return res; throw e; }
+  lignes.forEach((l) => { const k = l.type_moneta + "|" + l.rubrique; (res[k] ||= []); if (res[k].length < 6) res[k].push({ clause: l.clause, mots: Array.isArray(l.mots) ? l.mots.slice(0, 5) : [], pourquoi: l.pourquoi || "", texte: String(l.texte || "").slice(0, 3000) }); });
+  return res;
+}
+// v0.29 : une rubrique SANS étoile dont les clauses se rapportent nettement à ce qui se dit (la meilleure, une seule) — pour qu'un
+// clausier encore pauvre en étoiles propose déjà quelque chose ; ces clauses ne sont jamais jointes à l'analyse
+async function chercherSansEtoile(sql, propos, rayon) {
+  const mots = motsUtiles(propos, 40);
+  if (mots.length < 3) return null;
+  const requete = mots.join(" | "), r = RAYONS[rayon] ? rayon : "";
+  let lignes;
+  try {
+    lignes = await sql`SELECT v.type_moneta, v.rubrique, v.article, v.titre, v.texte, v.nuage
+      FROM moneta_variante v, to_tsquery('french', ${requete}) q WHERE v.tsv @@ q AND NOT v.avec_etoile
+      ORDER BY ts_rank_cd(v.tsv, q) * (CASE WHEN v.rayon = ${r} THEN 3 ELSE 1 END) DESC LIMIT 6`;
+  } catch (e) { if (tableAbsente(e)) return null; throw e; }
+  const racines = mots.map((m) => sansAccent(m).slice(0, 6)), seuil = seuilMots(mots.length) + 1;   // un cran plus exigeant : pas de référence validée
+  const l = lignes.find((x) => { const t = sansAccent(x.titre + " " + x.texte + " " + (x.nuage || "")); return racines.filter((y) => t.includes(y)).length >= seuil; });
+  return l ? { type_moneta: l.type_moneta, rubrique: l.rubrique, article: l.article, titre: l.titre } : null;
 }
 
-module.exports = { base, preparer, chercherDoc, preparerAlertes, chercherAlertes, preparerEtoiles, chercherEtoiles, motsUtiles, tableAbsente, RAYONS };
+module.exports = { base, preparer, chercherDoc, preparerAlertes, chercherAlertes, preparerEtoiles, chercherEtoiles, variantesDe, chercherSansEtoile, motsUtiles, sansAccent, MOTS_VIDES, tableAbsente, RAYONS };
