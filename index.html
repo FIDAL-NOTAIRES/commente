@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>COMMENTE — FIDAL Notaires</title>
-<!-- COMMENTE v0.28 (30/11/2026, PONT MONETA : les clauses étoiles du clausier MONETA, relevées sur le Drive et gardées dans la base de COMMENTE, sont jointes aux analyses ; la colonne MONETA reçoit les écarts entre ce qui se dit et la rédaction de référence de l'étude ; bloc « Clauses étoiles de MONETA » pour l'état et l'actualisation) ; v0.27 (29/11/2026, deux ajouts : RELAIS TABLETTE — le poste pousse ses alertes, en texte court et sans nom, vers une tablette qui ouvre la même page avec un code ; le relais est effacé à la fin du rendez-vous ; DOSSIER LU GARDÉ — le texte des pièces déjà lues (scans compris) s'enregistre dans un fichier du poste et se recharge sur un autre poste sans relecture) ; v0.26 (29/11/2026, quatre ajouts : CAS DE REFUS DE SIGNER par type d'acte, modifiables et gardés sur le poste ; PIÈCES SCANNÉES DU DOSSIER lues sur le poste après le dépôt ; POINTS GARDÉS d'un rendez-vous à l'autre dans un fichier du poste ; HISTORIQUE DES ALERTES — en fin de séance, versement relu et sans nom, qui devient une source des rendez-vous suivants) ; v0.25 (29/11/2026, sur essai réel de JFD : une réponse entendue ne vaut pas levée — un point ne passe au vert que si la difficulté disparaît ; quand la réponse la confirme, un point sensible devient un OBSTACLE À LA SIGNATURE, en rouge, qui ne passe jamais au vert de lui-même ; le compteur dit alors « ne pas signer ») ; v0.24 (29/11/2026, demande JFD : SUIVI DES POINTS — les points sensibles sont mis en avant, chacun porte la question à poser pour le fermer ; avant le rendez-vous, « Préparer les points à fermer » dresse la liste à partir du dossier ; quand ce qui se dit ou s'affiche répond à un point, il passe au vert et se ferme d'un clic ; un compteur en haut de page suit ce qui reste ouvert, le but étant que tout soit fermé à la fin) ; v0.23 (29/11/2026, après l'essai réel de 7 h 46 : la page envoie au serveur les extraits déjà donnés, pour qu'il écarte les redites ; le nom du compte rendu porte l'heure du poste) ; v0.20 (29/11/2026, après deux essais réels sans élément « Documentation » : un TÉMOIN en tête de la colonne Articles dit, à chaque analyse, combien de passages de la documentation ont été joints, de quels documents, en combien de temps, et combien l'analyse en a retenu) ; v0.18 (29/11/2026, demande JFD : un cinquième de la documentation est SCANNÉ — au versement, les pages sans texte d'un PDF sont lues sur le poste par reconnaissance de caractères, trois de front, avec l'avancement affiché ; le document versé le signale) ; v0.17.1 (29/11/2026, sur capture de JFD : une fois le mot de passe de versement accepté, le champ du mot de passe disparaît bien — il restait affiché au-dessus de la zone de dépôt) ; v0.17 (28/11/2026 nuit, arbitrages JFD des 27 et 28/11 : DOCUMENTATION DE L'ÉTUDE dans une base commune aux huit sites — rayons aux intitulés des types d'acte ; versement par glissé-déposé réservé à l'administrateur général (connexion CARNET et mot de passe de versement) ; à chaque analyse, les passages de la documentation qui se rapportent à ce qui se dit sont joints, et ressortent dans la colonne Articles, étiquetés « Documentation », avec l'extrait, le document et la page. Remplace la v0.13, jamais chargée) ; v0.16 (28/11/2026 nuit, arbitrages JFD du 28/11 midi : VUE DE SÉANCE — à l'écoute, le dossier se replie, le haut se réduit et la page passe en plein écran ; au centre, le DERNIER PROJET adressé, qui suit ce qui défile à l'écran de la visio (ou, à défaut, ce qui se dit) et où tout mot changé, ajouté ou disparu est signalé ; les passages du projet Word encore annotés (commentaire, modification suivie, surlignage) changent de couleur ; de part et d'autre, une zone par source) ; v0.15 (28/11/2026 soir, arbitrage JFD du 27/11 : JOURNAL DES ALERTES dans le compte rendu de séance produit sur le poste — en tête, chaque alerte (ce qui contredit ce qui se dit) avec l'heure, ce qui a été dit, l'alerte, le passage de l'acte visé, la pièce et l'extrait ; rien n'est envoyé nulle part) ; v0.14 (28/11/2026 soir, arbitrages JFD des 27 et 28/11 : PRÉ-CHOIX SUR DEUX NIVEAUX — le type d'acte (vente, promesse de vente, succession, projet de donation, organisation matrimoniale, bail commercial, partage, autre), puis la situation (échange client, échange confrère, signature) ; la situation règle le comportement : avec le client, questions à poser et pièces manquantes ; face au confrère, ce qui contredit le dossier ; en signature, silence sauf écart. La v0.13 (pont documentation, à reprendre dans le sens de la base) n'est PAS dans ce fichier) ; v0.12 (27/11/2026 soir, arbitrage JFD : LE DOSSIER EST LU AVANT LE RENDEZ-VOUS — on glisse le dossier entier (sous-dossiers compris), les pièces sont lues à plusieurs de front, le temps est mesuré et affiché, un index par passages est dressé sur le poste ; dossier volumineux : le projet d'acte part en entier et, des autres pièces, seuls les passages qui se rapportent à ce qui se dit ; recherche dans le dossier) ; v0.11 (27/11/2026 soir, demande JFD sur capture : le HAUT est réduit de moitié pour laisser la place à l'interaction — silos bas, boutons plus petits avec leur nom à côté, moins de marges ; aucune fonction changée) ; v0.10 (27/11/2026, arbitrage JFD : les quatre colonnes de l'analyse sont les quatre SOURCES, c'est-à-dire les quatre silos — Dossier, MONETA, Articles, Comptabilité — et non plus quatre types d'élément ; Dossier reçoit tout ce qui vient des pièces (extrait du projet, autre pièce, point de vigilance, en étiquette), Articles reçoit les règles de droit citées de mémoire, à vérifier ; MONETA et Comptabilité restent en colonnes étroites « à brancher » tant qu'aucune base documentaire ne les alimente) ; v0.9 (26/11/2026 nuit, demande JFD : dans l'analyse, plus d'onglets — les QUATRE SOURCES en même temps, côte à côte (extrait du projet, élément du dossier, article de loi, point de vigilance), pour contester en direct sur plusieurs sources ; les éléments nés d'une même phrase se répondent d'une colonne à l'autre) ; v0.8 (26/11/2026 nuit, demande JFD sur capture : vision en silo améliorée — chaque source est une vraie colonne, de sa couleur, avec son propre réseau de neurones qui descend à l'intérieur sans croiser les voisines ; les quatre ne se rejoignent qu'en bas, sur les boutons) ; v0.7 (26/11/2026 nuit, demandes JFD : bouton « Brancher la documentation » avec animation de branchement en réseau de neurones ; colonne du dossier en couleur ; en bas, deux zones franchement distinctes — la parole sur papier à gauche, l'analyse à droite) ; v0.6 (26/11/2026 nuit, demande JFD : visuel entièrement retravaillé — scène sombre où les quatre silos alimentent en lumière le noyau des deux boutons ; volets clairs soignés : transcription en caractères d'acte, éléments en cartes avec extrait sur « papier ») ; v0.5 (26/11/2026 nuit, demande JFD : les sources en SILOS côte à côte, chacune reliée par un trait à la zone des boutons ; le vortex est retiré) ; v0.4.1 (26/11/2026 nuit : la page ne dépasse plus de la fenêtre, le champ de saisie du bas n'est plus coupé) ; v0.4 (26/11/2026 nuit, demandes JFD au PC : types de rendez-vous préchargés + « Autre » ; dossier à gauche, repliable, où les pièces se renomment et se rangent en sous-dossiers ; grande zone en deux volets : ce qui se dit à gauche, à droite les éléments qui valident ou contestent — extrait du projet, élément du dossier, article de loi, point de vigilance) ; v0.3 (26/11/2026 soir, arbitrages JFD en vocal : deux boutons ronds centrés « Audio » et « Audio + vidéo », vortex des sources au-dessus, transcription en dessous ; mode vidéo = lecture de l'écran de la visio dans le navigateur, recoupée avec ce qui se dit ; son de Teams ou de Lifesize capté avec le micro) ; v0.2 (26/11/2026 : le serveur vérifie la personne auprès de CARNET) ; v0.1 (26/11/2026) — commentaires en marge d'une réunion, à partir des pièces du dossier.
+<!-- COMMENTE v0.29 (30/11/2026, MONETA ARBITRÉ : l'étoile en grand, les variantes repliées par mots distinctifs, la rubrique sans étoile la plus proche, ronde de nuit, mot de passe demandé sur place). v0.28 (30/11/2026, PONT MONETA : les clauses étoiles du clausier MONETA, relevées sur le Drive et gardées dans la base de COMMENTE, sont jointes aux analyses ; la colonne MONETA reçoit les écarts entre ce qui se dit et la rédaction de référence de l'étude ; bloc « Clauses étoiles de MONETA » pour l'état et l'actualisation) ; v0.27 (29/11/2026, deux ajouts : RELAIS TABLETTE — le poste pousse ses alertes, en texte court et sans nom, vers une tablette qui ouvre la même page avec un code ; le relais est effacé à la fin du rendez-vous ; DOSSIER LU GARDÉ — le texte des pièces déjà lues (scans compris) s'enregistre dans un fichier du poste et se recharge sur un autre poste sans relecture) ; v0.26 (29/11/2026, quatre ajouts : CAS DE REFUS DE SIGNER par type d'acte, modifiables et gardés sur le poste ; PIÈCES SCANNÉES DU DOSSIER lues sur le poste après le dépôt ; POINTS GARDÉS d'un rendez-vous à l'autre dans un fichier du poste ; HISTORIQUE DES ALERTES — en fin de séance, versement relu et sans nom, qui devient une source des rendez-vous suivants) ; v0.25 (29/11/2026, sur essai réel de JFD : une réponse entendue ne vaut pas levée — un point ne passe au vert que si la difficulté disparaît ; quand la réponse la confirme, un point sensible devient un OBSTACLE À LA SIGNATURE, en rouge, qui ne passe jamais au vert de lui-même ; le compteur dit alors « ne pas signer ») ; v0.24 (29/11/2026, demande JFD : SUIVI DES POINTS — les points sensibles sont mis en avant, chacun porte la question à poser pour le fermer ; avant le rendez-vous, « Préparer les points à fermer » dresse la liste à partir du dossier ; quand ce qui se dit ou s'affiche répond à un point, il passe au vert et se ferme d'un clic ; un compteur en haut de page suit ce qui reste ouvert, le but étant que tout soit fermé à la fin) ; v0.23 (29/11/2026, après l'essai réel de 7 h 46 : la page envoie au serveur les extraits déjà donnés, pour qu'il écarte les redites ; le nom du compte rendu porte l'heure du poste) ; v0.20 (29/11/2026, après deux essais réels sans élément « Documentation » : un TÉMOIN en tête de la colonne Articles dit, à chaque analyse, combien de passages de la documentation ont été joints, de quels documents, en combien de temps, et combien l'analyse en a retenu) ; v0.18 (29/11/2026, demande JFD : un cinquième de la documentation est SCANNÉ — au versement, les pages sans texte d'un PDF sont lues sur le poste par reconnaissance de caractères, trois de front, avec l'avancement affiché ; le document versé le signale) ; v0.17.1 (29/11/2026, sur capture de JFD : une fois le mot de passe de versement accepté, le champ du mot de passe disparaît bien — il restait affiché au-dessus de la zone de dépôt) ; v0.17 (28/11/2026 nuit, arbitrages JFD des 27 et 28/11 : DOCUMENTATION DE L'ÉTUDE dans une base commune aux huit sites — rayons aux intitulés des types d'acte ; versement par glissé-déposé réservé à l'administrateur général (connexion CARNET et mot de passe de versement) ; à chaque analyse, les passages de la documentation qui se rapportent à ce qui se dit sont joints, et ressortent dans la colonne Articles, étiquetés « Documentation », avec l'extrait, le document et la page. Remplace la v0.13, jamais chargée) ; v0.16 (28/11/2026 nuit, arbitrages JFD du 28/11 midi : VUE DE SÉANCE — à l'écoute, le dossier se replie, le haut se réduit et la page passe en plein écran ; au centre, le DERNIER PROJET adressé, qui suit ce qui défile à l'écran de la visio (ou, à défaut, ce qui se dit) et où tout mot changé, ajouté ou disparu est signalé ; les passages du projet Word encore annotés (commentaire, modification suivie, surlignage) changent de couleur ; de part et d'autre, une zone par source) ; v0.15 (28/11/2026 soir, arbitrage JFD du 27/11 : JOURNAL DES ALERTES dans le compte rendu de séance produit sur le poste — en tête, chaque alerte (ce qui contredit ce qui se dit) avec l'heure, ce qui a été dit, l'alerte, le passage de l'acte visé, la pièce et l'extrait ; rien n'est envoyé nulle part) ; v0.14 (28/11/2026 soir, arbitrages JFD des 27 et 28/11 : PRÉ-CHOIX SUR DEUX NIVEAUX — le type d'acte (vente, promesse de vente, succession, projet de donation, organisation matrimoniale, bail commercial, partage, autre), puis la situation (échange client, échange confrère, signature) ; la situation règle le comportement : avec le client, questions à poser et pièces manquantes ; face au confrère, ce qui contredit le dossier ; en signature, silence sauf écart. La v0.13 (pont documentation, à reprendre dans le sens de la base) n'est PAS dans ce fichier) ; v0.12 (27/11/2026 soir, arbitrage JFD : LE DOSSIER EST LU AVANT LE RENDEZ-VOUS — on glisse le dossier entier (sous-dossiers compris), les pièces sont lues à plusieurs de front, le temps est mesuré et affiché, un index par passages est dressé sur le poste ; dossier volumineux : le projet d'acte part en entier et, des autres pièces, seuls les passages qui se rapportent à ce qui se dit ; recherche dans le dossier) ; v0.11 (27/11/2026 soir, demande JFD sur capture : le HAUT est réduit de moitié pour laisser la place à l'interaction — silos bas, boutons plus petits avec leur nom à côté, moins de marges ; aucune fonction changée) ; v0.10 (27/11/2026, arbitrage JFD : les quatre colonnes de l'analyse sont les quatre SOURCES, c'est-à-dire les quatre silos — Dossier, MONETA, Articles, Comptabilité — et non plus quatre types d'élément ; Dossier reçoit tout ce qui vient des pièces (extrait du projet, autre pièce, point de vigilance, en étiquette), Articles reçoit les règles de droit citées de mémoire, à vérifier ; MONETA et Comptabilité restent en colonnes étroites « à brancher » tant qu'aucune base documentaire ne les alimente) ; v0.9 (26/11/2026 nuit, demande JFD : dans l'analyse, plus d'onglets — les QUATRE SOURCES en même temps, côte à côte (extrait du projet, élément du dossier, article de loi, point de vigilance), pour contester en direct sur plusieurs sources ; les éléments nés d'une même phrase se répondent d'une colonne à l'autre) ; v0.8 (26/11/2026 nuit, demande JFD sur capture : vision en silo améliorée — chaque source est une vraie colonne, de sa couleur, avec son propre réseau de neurones qui descend à l'intérieur sans croiser les voisines ; les quatre ne se rejoignent qu'en bas, sur les boutons) ; v0.7 (26/11/2026 nuit, demandes JFD : bouton « Brancher la documentation » avec animation de branchement en réseau de neurones ; colonne du dossier en couleur ; en bas, deux zones franchement distinctes — la parole sur papier à gauche, l'analyse à droite) ; v0.6 (26/11/2026 nuit, demande JFD : visuel entièrement retravaillé — scène sombre où les quatre silos alimentent en lumière le noyau des deux boutons ; volets clairs soignés : transcription en caractères d'acte, éléments en cartes avec extrait sur « papier ») ; v0.5 (26/11/2026 nuit, demande JFD : les sources en SILOS côte à côte, chacune reliée par un trait à la zone des boutons ; le vortex est retiré) ; v0.4.1 (26/11/2026 nuit : la page ne dépasse plus de la fenêtre, le champ de saisie du bas n'est plus coupé) ; v0.4 (26/11/2026 nuit, demandes JFD au PC : types de rendez-vous préchargés + « Autre » ; dossier à gauche, repliable, où les pièces se renomment et se rangent en sous-dossiers ; grande zone en deux volets : ce qui se dit à gauche, à droite les éléments qui valident ou contestent — extrait du projet, élément du dossier, article de loi, point de vigilance) ; v0.3 (26/11/2026 soir, arbitrages JFD en vocal : deux boutons ronds centrés « Audio » et « Audio + vidéo », vortex des sources au-dessus, transcription en dessous ; mode vidéo = lecture de l'écran de la visio dans le navigateur, recoupée avec ce qui se dit ; son de Teams ou de Lifesize capté avec le micro) ; v0.2 (26/11/2026 : le serveur vérifie la personne auprès de CARNET) ; v0.1 (26/11/2026) — commentaires en marge d'une réunion, à partir des pièces du dossier.
      Écoute : reconnaissance vocale intégrée à Chrome (arbitrage JFD du 26/11), sur le poste si Chrome le propose,
      sinon par les serveurs de Google — le voyant du haut dit toujours lequel. Le micro seul est écouté :
      suivre la visio sur haut-parleurs, pas au casque. -->
@@ -686,6 +686,26 @@ body.relais-vue #relais-vue{display:block;max-width:900px;margin:0 auto;padding:
 #moneta-etat{margin:4px 0 8px;font-size:12.5px;line-height:1.45;color:#B9C8D8}#b-moneta{width:100%}
 .src[data-t="moneta"] .el.t-moneta .type{display:inline-block;background:#FFEBD2;color:#7A4A00}
 .src[data-t="moneta"] .el .lien-moneta{margin-left:6px;font-size:11.5px}
+/* ---------- v0.29 : l'étoile en grand, les variantes repliées par mots distinctifs (arbitrages du 30/11/2026) ---------- */
+.el .etoile-ref{margin:10px 0 0;padding:9px 12px 10px;border:1px solid #F1D9B5;border-radius:8px;background:#FFF8EE}
+.el .etoile-ref .tete-ref{display:flex;gap:6px;align-items:baseline;font-size:11.5px;color:#7A4A00;margin-bottom:4px}
+.el .etoile-ref .tete-ref b{font-weight:600}
+.el .etoile-ref .corps{font-size:13.5px;line-height:1.5;color:#2C2416;white-space:pre-wrap;max-height:9.5em;overflow:hidden;position:relative}
+.el .etoile-ref.ouverte .corps{max-height:none}
+.el .etoile-ref .lire{margin-top:4px;font:inherit;font-size:11.5px;background:none;border:0;padding:0;color:#7A4A00;text-decoration:underline;cursor:pointer}
+.el details.variantes{margin-top:8px;font-size:12.5px}
+.el details.variantes>summary{cursor:pointer;color:#5C6F84;list-style:revert}
+.el details.variantes>summary:focus-visible,.el .variante button:focus-visible,.el .etoile-ref .lire:focus-visible{outline:2px solid #C98A2B;outline-offset:2px}
+.el .variante{margin:7px 0 0;padding:6px 0 0;border-top:1px dashed #E6DCCB}
+.el .variante button.mots{display:flex;flex-wrap:wrap;gap:5px;align-items:center;width:100%;text-align:left;font:inherit;background:none;border:0;padding:0;cursor:pointer}
+.el .variante .mot{display:inline-block;padding:2px 8px;border-radius:999px;background:#F3EDE2;color:#4E3B1A;font-size:11.5px;line-height:1.4}
+.el .variante .mot.champ{background:#E7EEF6;color:#24476B}
+.el .variante .detail{display:none;margin:6px 0 2px;padding:7px 10px;background:#FBF9F5;border-left:2px solid #D9C7A6;font-size:12.5px;line-height:1.5;white-space:pre-wrap;color:#2C2416}
+.el .variante.ouverte .detail{display:block}
+.el .variante .pourquoi{display:block;margin-bottom:4px;font-style:italic;color:#5C4A2A}
+.el.repere-moneta{border-color:#F1D9B5;background:#FFFCF7}
+.el.repere-moneta .texte{font-size:13.5px;color:#5C4A2A}
+#moneta-etat.a-faire{color:#FFD9A8}
 </style>
 </head>
 <body>
@@ -830,7 +850,7 @@ body.relais-vue #relais-vue{display:block;max-width:900px;margin:0 auto;padding:
 </main>
 
 <script>
-/* ==================== COMMENTE v0.28 — 30/11/2026 (pont MONETA) ; v0.27 — 29/11/2026 (relais tablette, dossier lu gardé) ; v0.26 — 29/11/2026 (cas de refus, scans du dossier, points gardés, historique des alertes) ; v0.25 — 29/11/2026 (obstacles à la signature) ; v0.24 — 29/11/2026 (suivi des points) ; v0.23 — 29/11/2026 (base v0.20 ; serveur passé par les v0.21 et v0.22) ; v0.20 — 29/11/2026 (base v0.18 du même jour ; le serveur est passé par la v0.19) ==================== */
+/* ==================== COMMENTE v0.29 — 30/11/2026 (MONETA arbitré : étoile, variantes repliées, ronde de nuit) ; v0.28 — 30/11/2026 (pont MONETA) ; v0.27 — 29/11/2026 (relais tablette, dossier lu gardé) ; v0.26 — 29/11/2026 (cas de refus, scans du dossier, points gardés, historique des alertes) ; v0.25 — 29/11/2026 (obstacles à la signature) ; v0.24 — 29/11/2026 (suivi des points) ; v0.23 — 29/11/2026 (base v0.20 ; serveur passé par les v0.21 et v0.22) ; v0.20 — 29/11/2026 (base v0.18 du même jour ; le serveur est passé par la v0.19) ==================== */
 /* ---------- appels au serveur sous la garde de CARNET (lot 5 de CARNET, 26/11/2026) ----------
    Les fonctions du serveur de COMMENTE vérifient désormais la personne : chaque appel porte sa connexion
    (en-tête X-Carnet-Jeton, celle que le voile garde sur le poste). L'appel attend que le voile soit levé ;
@@ -1336,6 +1356,7 @@ async function envoyer() {
     // v0.24 : d'abord les points auxquels ce qui vient d'être dit répond (ils passent au vert), puis les éléments nouveaux
     (Array.isArray(d.fermetures) ? d.fermetures : []).forEach((f) => { const c = ETAT.coms.find((x) => x.id === f.id); if (c) reponsePoint(c, f); });
     elementsRecus(d).forEach((c) => afficherCom(c, sur, delai, numero));
+    monetaReperes(d, numero);   // v0.29
   } catch (e) {
     alerte("Analyse impossible : " + (e.message || e) + ". Les phrases suivantes seront tout de même envoyées.");
   } finally {
@@ -1372,9 +1393,10 @@ function afficherCom(c, sur, delai, lot) {
     + (point.question && verdict !== "confirme" ? '<div class="aposer"><b>À demander :</b> ' + echap(point.question) + '</div>' : '')
     + (c.extrait ? '<blockquote>' + echap(c.extrait) + '</blockquote>' : '')
     + (c.piece ? '<div class="origine">' + echap(c.piece) + (type === "moneta" ? '<a class="lien-moneta" href="https://moneta-navy.vercel.app/?consulter" target="_blank" rel="noopener">Ouvrir MONETA</a>' : '') + '</div>' : '') + loi
+    + (type === "moneta" ? monetaBloc(c) : '')   // v0.29
     + '<div class="sur">Sur : « ' + echap(sur.slice(0, 160)) + (sur.length > 160 ? "…" : "") + ' »</div>'
     + '<div class="suivi"></div>';
-  z.prepend(d); majPoint(point); z.scrollTop = 0; bilans();
+  z.prepend(d); if (type === "moneta") monetaBrancher(d); majPoint(point); z.scrollTop = 0; bilans();
   if (!c.repris && !point.prepare) { if (point.etat === "bloquant") relaisPousser("obstacle", point.texte); else if (verdict === "contredit") relaisPousser("alerte", point.texte); }   // v0.27
   $("nb-com").textContent = ETAT.coms.length + " élément" + (ETAT.coms.length > 1 ? "s" : "");
 }
@@ -1461,6 +1483,7 @@ async function preparerPoints() {
     if (!r.ok) throw new Error(d.erreur || "erreur " + r.status);
     const delai = Math.round((Date.now() - debut) / 1000), recus = elementsRecus(d);
     recus.slice().reverse().forEach((c) => afficherCom({ ...c, prepare: true }, "préparation du rendez-vous", delai, null));
+    monetaReperes(d, null);   // v0.29
     et.textContent = recus.length ? recus.length + " point" + (recus.length > 1 ? "s préparés" : " préparé") + " en " + delai + " s" + (joint.pieces.length ? "" : " — sans pièce au dossier : points à vérifier d'office") + (joint.volumineux ? " — dossier volumineux : seul le projet d'acte a été lu en entier" : "") + "."
       : "Aucun point nouveau à préparer.";
   } catch (e) { et.textContent = "Préparation impossible : " + (e.message || e) + "."; }
@@ -1677,41 +1700,104 @@ if (RELAIS_VUE.code) {
 
 /* ---------- v0.28 : PONT MONETA. L'état vient de /api/moneta ; la colonne MONETA quitte l'état « à brancher » dès qu'au moins une
    clause étoile est gardée. « Actualiser depuis MONETA » relève le clausier (mot de passe de versement de la documentation). ---------- */
-const MONETA = { etat: null };
+const MONETA = { etat: null, attente: false, vus: new Set() };
 async function monetaAppel(corps) {
   const r = await accesAppel("/api/moneta", corps ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) } : {});
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.erreur || "erreur " + r.status);
   return d;
 }
+// v0.29 : la colonne s'ouvre dès qu'il y a une clause dans la copie, étoile ou variante
+const monetaActif = () => !!(MONETA.etat && (MONETA.etat.total || MONETA.etat.variantes));
 function monetaColonne() {
   const z = $("coms").querySelector('.src[data-t="moneta"]'); if (!z) return;
-  const actif = !!(MONETA.etat && MONETA.etat.total), etait = !z.classList.contains("attente");
+  const actif = monetaActif(), etait = !z.classList.contains("attente");
   if (actif === etait) return;
   z.classList.toggle("attente", !actif);
   $("coms").classList.toggle("moneta-on", actif);
-  if (!z.querySelector(".el")) z.querySelector(".pile").innerHTML = actif ? '<p class="vide">Les écarts avec les clauses étoiles du clausier, la rédaction de référence de l\'étude.</p>'
+  if (!z.querySelector(".el")) z.querySelector(".pile").innerHTML = actif ? '<p class="vide">La clause étoile du point débattu, et les écarts avec elle. Les variantes sont repliées sous l\'étoile.</p>'
     : '<span class="prise">' + PRISE + '</span><span class="etat">À brancher</span><p class="vide">Les clauses du clausier.</p>';
 }
+const pluriel = (n, un, plusieurs) => n + " " + (n > 1 ? plusieurs : un);
 async function monetaCharger(msg) {
-  const e = $("moneta-etat");
+  const e = $("moneta-etat"); e.classList.remove("a-faire");
   try { MONETA.etat = await monetaAppel(); } catch (x) { MONETA.etat = null; e.textContent = "Pont injoignable : " + (x.message || x) + "."; monetaColonne(); return; }
-  const m = MONETA.etat, lib = m.libelles || {};
-  if (!m.base) e.textContent = "Base non branchée : le pont avec MONETA n'est pas disponible.";
-  else if (!m.total) e.textContent = (m.actualise_le ? "Aucune clause étoile relevée le " + new Date(m.actualise_le).toLocaleDateString("fr-FR") + " : choisissez des clauses étoiles dans MONETA, puis actualisez." : "Pont jamais actualisé.") + (m.compte ? "" : " La clé du compte de service manque encore sur Vercel.");
-  else e.textContent = m.total + " clause" + (m.total > 1 ? "s étoiles" : " étoile") + " (" + Object.entries(m.types).map(([k, n]) => (lib[k] || k) + " " + n).join(", ") + "), relevée" + (m.total > 1 ? "s" : "") + " le " + new Date(m.actualise_le).toLocaleDateString("fr-FR") + " à " + new Date(m.actualise_le).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ".";
-  if (msg) e.textContent = msg + " " + e.textContent;
+  const m = MONETA.etat, lib = m.libelles || {}, bilan = m.bilan || {}, quand = m.actualise_le ? new Date(m.actualise_le) : null;
+  const date = quand ? "le " + quand.toLocaleDateString("fr-FR") + " à " + quand.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + (bilan.par === "nuit" ? " (ronde de nuit)" : "") : "";
+  let t;
+  if (!m.base) t = "Base non branchée : le pont avec MONETA n'est pas disponible.";
+  else if (!quand) t = "Pont jamais actualisé.";
+  else if (!m.total && !m.variantes) t = "MONETA lu " + date + " : " + (bilan.rubriques ? pluriel(bilan.rubriques, "rubrique", "rubriques") + ", " : "") + "aucune clause gardée pour l'instant.";
+  else t = "MONETA lu " + date + " : " + pluriel(m.total, "clause étoile", "clauses étoiles")
+    + (m.total ? " (" + Object.entries(m.types).map(([k, n]) => (lib[k] || k) + " " + n).join(", ") + ")" : "") + ", " + pluriel(m.variantes || 0, "variante", "variantes") + ".";
+  if (m.base && !m.compte) t += " La clé du compte de service manque sur Vercel.";
+  if (m.base && m.compte && m.ronde === false) t += " Ronde de nuit non réglée (variable CRON_SECRET).";
+  e.textContent = (msg ? msg + " " : "") + t;
   $("b-moneta").disabled = !m.base;
   monetaColonne(); try { vortexSources(); } catch (x) {}
 }
-$("b-moneta").addEventListener("click", async () => {
+async function monetaActualiser() {
   const e = $("moneta-etat"), b = $("b-moneta");
-  if (!DOC.mdp) { e.textContent = "Ouvrez d'abord « Verser ou retirer » de la documentation avec le mot de passe de versement, puis recliquez."; return; }
-  b.disabled = true; e.textContent = "Relevé du clausier MONETA sur le Drive (jusqu'à une minute)…";
-  try { const d = await monetaAppel({ action: "actualiser", mdp: DOC.mdp }); await monetaCharger(d.total + " clause" + (d.total > 1 ? "s étoiles relevées" : " étoile relevée") + " en " + Math.round((d.bilan.duree_ms || 0) / 1000) + " s."); }
-  catch (x) { e.textContent = "Actualisation impossible : " + (x.message || x); }
+  b.disabled = true; e.classList.remove("a-faire"); e.textContent = "Relevé du clausier MONETA sur le Drive (jusqu'à une minute)…";
+  try {
+    const d = await monetaAppel({ action: "actualiser", mdp: DOC.mdp });
+    await monetaCharger("Actualisé en " + Math.max(1, Math.round(((d.bilan && d.bilan.duree_ms) || 0) / 1000)) + " s.");
+  } catch (x) { e.textContent = "Actualisation impossible : " + (x.message || x); }
   finally { b.disabled = false; }
+}
+$("b-moneta").addEventListener("click", () => {
+  // v0.29 : sans mot de passe, on ouvre le champ et on y met le curseur ; l'actualisation part d'elle-même une fois le mot de passe accepté
+  if (!DOC.mdp) {
+    const e = $("moneta-etat"), adm = $("doc-admin");
+    MONETA.attente = true; e.classList.add("a-faire");
+    e.textContent = "Tapez le mot de passe de versement dans le champ ouvert au-dessus : l'actualisation partira ensuite d'elle-même.";
+    if (adm) { adm.open = true; adm.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    setTimeout(() => { try { $("doc-mdp").focus(); } catch (x) {} }, 350);
+    return;
+  }
+  monetaActualiser();
 });
+// ---------- v0.29 : l'étoile en grand et ses variantes repliées ----------
+function monetaVariantes(vs, ouvert) {
+  if (!Array.isArray(vs) || !vs.length) return "";
+  return '<details class="variantes"' + (ouvert ? " open" : "") + '><summary>' + pluriel(vs.length, "variante", "variantes") + ' dans MONETA</summary>'
+    + vs.map((v) => '<div class="variante"><button type="button" class="mots" aria-expanded="false" title="Afficher le texte de la variante">'
+      + ((v.mots && v.mots.length ? v.mots : ["variante"]).map((m) => '<span class="mot' + (/^\[/.test(m) ? " champ" : "") + '">' + echap(m) + "</span>").join(""))
+      + '</button><div class="detail">' + (v.pourquoi ? '<span class="pourquoi">' + echap(v.pourquoi) + "</span>" : "") + echap(v.texte || "") + "</div></div>").join("")
+    + "</details>";
+}
+function monetaBloc(c) {
+  if (!c.etoile && !(c.variantes && c.variantes.length)) return "";
+  return (c.etoile ? '<div class="etoile-ref"><div class="tete-ref"><b>Clause étoile</b>' + (c.rubrique ? "<span>rubrique " + echap(c.rubrique) + "</span>" : "") + '</div><div class="corps">' + echap(c.etoile) + '</div><button type="button" class="lire" hidden>Lire toute la clause</button></div>' : "")
+    + monetaVariantes(c.variantes, false);
+}
+function monetaBrancher(d) {
+  d.querySelectorAll(".variante button.mots").forEach((b) => b.addEventListener("click", () => { const v = b.closest(".variante"), o = v.classList.toggle("ouverte"); b.setAttribute("aria-expanded", String(o)); }));
+  d.querySelectorAll(".etoile-ref").forEach((r) => {
+    const corps = r.querySelector(".corps"), lire = r.querySelector(".lire");
+    requestAnimationFrame(() => { if (corps.scrollHeight > corps.clientHeight + 4) lire.hidden = false; });
+    lire.addEventListener("click", () => { const o = r.classList.toggle("ouverte"); lire.textContent = o ? "Replier" : "Lire toute la clause"; });
+  });
+}
+// les étoiles jointes à l'analyse (même sans écart) et la rubrique sans étoile la plus proche : une carte par rubrique et par rendez-vous
+function monetaReperes(d, lot) {
+  const rs = d && d.moneta && Array.isArray(d.moneta.reperes) ? d.moneta.reperes : [];
+  const z = $("coms").querySelector('.src[data-t="moneta"] .pile'); if (!z || !rs.length) return;
+  const dejaEcart = new Set(ETAT.coms.filter((c) => c.type === "moneta" && c.rubrique).map((c) => c.rubrique));
+  rs.forEach((r) => {
+    const cle = r.type_moneta + "|" + r.rubrique; if (MONETA.vus.has(cle) || dejaEcart.has(r.rubrique)) return;
+    MONETA.vus.add(cle);
+    const v = z.querySelector(".vide"); if (v) v.remove();
+    const e = document.createElement("div"); e.className = "el repere-moneta"; if (lot != null) e.dataset.lot = lot;
+    const titre = (r.article ? r.article + " — " : "") + (r.titre || "rubrique " + r.rubrique);
+    e.innerHTML = '<div class="tete"><span class="type">' + (r.sans_etoile ? "Rubrique sans étoile" : "Clause étoile") + "</span><span>" + heure(new Date()) + "</span></div>"
+      + '<div class="texte">' + echap(titre) + "</div>"
+      + (r.sans_etoile ? '<div class="origine">Aucune étoile choisie dans MONETA pour cette rubrique : seules les clauses gardées sont proposées.</div>' + monetaVariantes(r.variantes, true)
+        : monetaBloc({ etoile: r.etoile, rubrique: r.rubrique, variantes: r.variantes }))
+      + '<div class="origine"><a class="lien-moneta" href="https://moneta-navy.vercel.app/?consulter" target="_blank" rel="noopener">Ouvrir MONETA</a></div>';
+    z.appendChild(e); monetaBrancher(e);
+  });
+}
 
 const PRISE = '<svg viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6.5 8h11v4a5.5 5.5 0 0 1-11 0zM12 17.5V21"/></svg>';
 const COLONNES = [
@@ -2437,7 +2523,7 @@ function docAfficher() {
 $("doc-cle").addEventListener("submit", async (ev) => {
   ev.preventDefault(); const m = $("doc-mdp").value; if (!m) return;
   $("doc-suivi").textContent = "";
-  try { await docAppel({ action: "verifier", mdp: m }); DOC.mdp = m; $("doc-mdp").value = ""; alerte(""); docAfficher(); }
+  try { await docAppel({ action: "verifier", mdp: m }); DOC.mdp = m; $("doc-mdp").value = ""; alerte(""); docAfficher(); if (MONETA.attente) { MONETA.attente = false; monetaActualiser(); } }
   catch (e) { alerte("Versement : " + (e.message || e)); }
 });
 async function docEmpreinte(f) {
@@ -2559,7 +2645,7 @@ $("b-cr").addEventListener("click", () => {
 });
 window.addEventListener("beforeunload", (ev) => { if (ETAT.phrases.length || ETAT.lectures.length) { ev.preventDefault(); ev.returnValue = ""; } });
 try { if (localStorage.getItem("commente.replie")) plier(true); } catch (e) {}
-window.COMMENTE_ESSAI = { MONETA, monetaCharger, RELAIS, RELAIS_VUE, relaisOuvrir, relaisClore, relaisFinEcoute, dossierFichier, dossierReprendre, histoProposer, REFUS, refusEnvoi, pointsFichier, pointsReprendre, masquerNoms, alertesSeance, histoOuvrir, histoCharger, HISTO, lireScansDossier, SCANS, reponsePoint, bloquerPoint, leverObstacle, preparerPoints, verdirPoint, fermerPoint, rouvrirPoint, journalPoints, ETAT, VX, CMP, DOC, docCharger, comparEcran, comparVoix, seance, fusionner, ressemblance, afficherCom, envoyer, classer, DOSSIERS, SCN, get mode() { return mode; } };   // pour les essais
+window.COMMENTE_ESSAI = { MONETA, monetaCharger, monetaReperes, monetaBloc, afficherCom, RELAIS, RELAIS_VUE, relaisOuvrir, relaisClore, relaisFinEcoute, dossierFichier, dossierReprendre, histoProposer, REFUS, refusEnvoi, pointsFichier, pointsReprendre, masquerNoms, alertesSeance, histoOuvrir, histoCharger, HISTO, lireScansDossier, SCANS, reponsePoint, bloquerPoint, leverObstacle, preparerPoints, verdirPoint, fermerPoint, rouvrirPoint, journalPoints, ETAT, VX, CMP, DOC, docCharger, comparEcran, comparVoix, seance, fusionner, ressemblance, afficherCom, envoyer, classer, DOSSIERS, SCN, get mode() { return mode; } };   // pour les essais
 })();
 </script>
 
