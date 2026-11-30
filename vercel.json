@@ -18,5 +18,11 @@
     "api/relais.js": {
       "maxDuration": 30
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/moneta",
+      "schedule": "0 2 * * *"
+    }
+  ]
 }
