@@ -1,8 +1,22 @@
 {
-  "regions": ["cdg1"],
+  "regions": [
+    "cdg1"
+  ],
   "functions": {
-    "api/commente.js": { "maxDuration": 60 },
-    "api/documentation.js": { "maxDuration": 60 },
-    "api/alertes.js": { "maxDuration": 30 }
+    "api/commente.js": {
+      "maxDuration": 60
+    },
+    "api/documentation.js": {
+      "maxDuration": 60
+    },
+    "api/alertes.js": {
+      "maxDuration": 30
+    },
+    "api/moneta.js": {
+      "maxDuration": 60
+    },
+    "api/relais.js": {
+      "maxDuration": 30
+    }
   }
 }
