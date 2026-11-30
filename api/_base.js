@@ -95,4 +95,32 @@ async function chercherAlertes(sql, propos, rayon, max) {
   return lignes.filter((l) => { const t = sansAccent(l.theme + " " + l.propos + " " + l.alerte); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 2);
 }
 
-module.exports = { base, preparer, chercherDoc, preparerAlertes, chercherAlertes, motsUtiles, tableAbsente, RAYONS };
+// ---------- v0.28 : CLAUSES ÉTOILES DE MONETA (pont du 30/11/2026) ----------
+// Copie de travail des seules clauses ÉTOILES de MONETA (la rédaction de référence de l'étude, choisie à la main dans MONETA),
+// relevée sur le Drive par api/moneta.js. MONETA reste la seule source de vérité : la table est entièrement remplacée à chaque
+// actualisation. Texte NEUTRALISÉ par MONETA ([PRIX], [VENDEUR]…) : aucun nom de client ; le texte d'origine n'est jamais repris.
+async function preparerEtoiles(sql) {
+  await sql`CREATE TABLE IF NOT EXISTS moneta_etoile (
+    id BIGSERIAL PRIMARY KEY, rayon TEXT NOT NULL, type_moneta TEXT NOT NULL, rubrique TEXT NOT NULL, article TEXT NOT NULL DEFAULT '',
+    titre TEXT NOT NULL DEFAULT '', clause TEXT NOT NULL DEFAULT '', texte TEXT NOT NULL, choisie_le TEXT NOT NULL DEFAULT '',
+    tsv tsvector GENERATED ALWAYS AS (to_tsvector('french', titre || ' ' || texte)) STORED)`;
+  await sql`CREATE INDEX IF NOT EXISTS moneta_etoile_tsv ON moneta_etoile USING GIN (tsv)`;
+  await sql`CREATE TABLE IF NOT EXISTS moneta_pont (id INTEGER PRIMARY KEY, actualise_le TIMESTAMPTZ NOT NULL DEFAULT NOW(), bilan JSONB NOT NULL DEFAULT '{}'::jsonb)`;
+}
+// clauses étoiles qui se rapportent à ce qui vient d'être dit ; celles du type d'acte en cours passent devant ; même exigence de mots communs
+async function chercherEtoiles(sql, propos, rayon, max) {
+  const mots = motsUtiles(propos, 40);
+  if (mots.length < 3) return [];
+  const requete = mots.join(" | "), r = RAYONS[rayon] ? rayon : "";
+  let lignes;
+  try {
+    lignes = await sql`SELECT e.rayon, e.type_moneta, e.rubrique, e.article, e.titre, e.clause, e.texte
+      FROM moneta_etoile e, to_tsquery('french', ${requete}) q WHERE e.tsv @@ q
+      ORDER BY ts_rank_cd(e.tsv, q) * (CASE WHEN e.rayon = ${r} THEN 3 ELSE 1 END) DESC LIMIT 12`;
+  } catch (e) { if (tableAbsente(e)) return []; throw e; }
+  const racines = mots.map((m) => sansAccent(m).slice(0, 6));
+  const seuil = mots.length >= 16 ? 5 : mots.length >= 9 ? 4 : 3;
+  return lignes.filter((l) => { const t = sansAccent(l.titre + " " + l.texte); return racines.filter((x) => t.includes(x)).length >= seuil; }).slice(0, max || 2);
+}
+
+module.exports = { base, preparer, chercherDoc, preparerAlertes, chercherAlertes, preparerEtoiles, chercherEtoiles, motsUtiles, tableAbsente, RAYONS };
