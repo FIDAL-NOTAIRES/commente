@@ -1,4 +1,7 @@
-// COMMENTE — v0.29 (30/11/2026) — éléments qui confirment ou contestent ce qui se dit.
+// COMMENTE — v0.30 (04/12/2026) — éléments qui confirment ou contestent ce qui se dit.
+// v0.30 : arbitrages de JFD du 04/12 (vocal). Rien ne change dans l'analyse ; le numéro suit la page. Nouveautés ailleurs : api/etude.js
+// (liste commune des cas de refus, points gardés en base centrale), api/alertes.js (versement réservé), api/relais.js (questions).
+// (historique) v0.29 (30/11/2026) :
 // v0.29 : MONETA, arbitrages de JFD du 30/11 (vocal). Chaque élément « moneta » porte la clause ÉTOILE de sa rubrique et ses VARIANTES
 // (mots distinctifs, texte au clic) ; la réponse porte aussi, en moneta.reperes, les étoiles jointes (affichées même sans écart) et la
 // rubrique SANS étoile la plus proche, s'il y en a une. Seules les étoiles sont jointes à l'analyse ; les variantes ne le sont jamais.
@@ -266,7 +269,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.29", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.30", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
