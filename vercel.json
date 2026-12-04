@@ -17,6 +17,9 @@
     },
     "api/relais.js": {
       "maxDuration": 30
+    },
+    "api/etude.js": {
+      "maxDuration": 30
     }
   },
   "crons": [
