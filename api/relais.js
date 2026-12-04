@@ -4,7 +4,10 @@
 //   - l'alerte ne porte que son TEXTE COURT, sans nom de client (la page masque les noms, le serveur masque encore toute
 //     civilité suivie d'un nom) ; aucune pièce, aucune transcription ;
 //   - le relais est EFFACÉ à la fin du rendez-vous (action « clore ») ; par sûreté, tout relais de plus de douze heures est purgé ;
-//   - la tablette n'entre qu'après vérification de la personne par CARNET, comme le poste.
+//   - v0.31 (04/12/2026, arbitrage de JFD : « code seul ») : la tablette ou le téléphone LIT le relais avec le SEUL CODE de huit
+//     caractères, sans connexion par CARNET ; le code est tiré au hasard (31 signes possibles par caractère), ne vaut que le temps
+//     du rendez-vous et ne donne à lire que des textes courts aux noms masqués. Ouvrir, alimenter et clore un relais restent
+//     réservés à une personne connectée par CARNET (le poste).
 // Même base que la documentation (DATABASE_URL), dans une table à part, créée par la fonction : aucune commande à taper.
 //
 // v0.30 (04/12/2026, arbitrage de JFD, vocal) : les QUESTIONS À POSER partent aussi vers la tablette (nature « question »), où
@@ -30,8 +33,11 @@ async function preparer(sql) {
 }
 
 module.exports = async function handler(req, res) {
-  const qui = await verifierPersonne(req, "commente");
-  if (!qui.ok) { if (qui.expire) res.setHeader("X-Acces", "carnet"); res.status(qui.code).json({ erreur: qui.message }); return; }
+  // v0.31 : la LECTURE (GET) se fait avec le seul code ; tout le reste demande une personne connectée par CARNET
+  if (req.method !== "GET") {
+    const qui = await verifierPersonne(req, "commente");
+    if (!qui.ok) { if (qui.expire) res.setHeader("X-Acces", "carnet"); res.status(qui.code).json({ erreur: qui.message }); return; }
+  }
   const sql = base();
   if (!sql) { res.status(503).json({ erreur: "Base non branchée : le relais vers la tablette n'est pas disponible." }); return; }
   res.setHeader("Cache-Control", "no-store");
@@ -43,6 +49,7 @@ module.exports = async function handler(req, res) {
       try { l = await sql`SELECT id, nature, texte, cree FROM relais_alerte WHERE seance = ${seance} AND (id > ${depuis} OR nature = 'ouverture') ORDER BY id LIMIT 200`; }
       catch (e) { if (!tableAbsente(e)) throw e; }
       const ouverte = l.some((x) => x.nature === "ouverture");
+      if (!ouverte) await new Promise((r) => setTimeout(r, 400));   // v0.31 : un code qui n'ouvre rien répond lentement (essais de codes au hasard)
       res.status(200).json({ ouverte, alertes: l.filter((x) => x.nature !== "ouverture" && Number(x.id) > depuis).map((x) => ({ id: Number(x.id), nature: x.nature, texte: x.texte, h: new Date(x.cree).toISOString() })) });
       return;
     }
