@@ -1,12 +1,16 @@
 // COMMENTE — api/alertes.js — l'historique des alertes de l'étude (v0.26, 29/11/2026 ; arbitrages JFD des 27 et 28/11/2026)
 //
+// v0.30 (04/12/2026, arbitrage de JFD, vocal) : le VERSEMENT est RÉSERVÉ À L'ADMINISTRATEUR GÉNÉRAL (mot de passe de versement).
+// Ce qui est versé ressort ensuite chez tout le monde (« Déjà rencontré ») et le masquage des noms n'est qu'une aide : tant que
+// la brique d'anonymisation n'est pas branchée, une seule personne alimente cette mémoire commune. La lecture reste ouverte à tous.
+//
 // En fin de séance, COMMENTE propose de verser le journal des alertes pour constituer un historique des incidents et remarques
 // récurrents ; le notaire décide. Sont gardés : le type d'acte, le thème (clause ou passage), la nature de l'alerte, la date,
 // ce qui a été dit et l'alerte faite en réponse, et si l'acte a été signé. AUCUN NOM : ni client, ni confrère — la page masque
 // les noms qu'elle reconnaît et fait RELIRE chaque ligne avant l'envoi ; le serveur refuse ce qui ressemble encore à une civilité suivie d'un nom.
 //
 // GET  : nombre d'alertes gardées, par type d'acte — toute personne à qui COMMENTE est ouvert.
-// POST { action: "verser", rayon, issue, alertes: [{ theme, nature, propos, alerte }] } — toute personne connectée par CARNET.
+// POST { action: "verser", mdp, rayon, issue, alertes: [{ theme, nature, propos, alerte }] } — réservé à l'administrateur général (v0.30).
 // POST { action: "liste" }                 → les cinquante dernières (pour relecture)
 // POST { action: "retirer", id, mdp }      → retire une alerte ; réservé à l'administrateur général (mot de passe de versement)
 
@@ -47,6 +51,7 @@ module.exports = async function handler(req, res) {
   if (!sql) { res.status(503).json({ erreur: "Base non branchée : la variable DATABASE_URL manque sur Vercel." }); return; }
   try {
     if (c.action === "verser") {
+      if (!bonMotDePasse(c.mdp)) { await new Promise((r) => setTimeout(r, 500)); res.status(403).json({ erreur: c.mdp ? "Mot de passe de versement refusé." : "Le versement des alertes est réservé à l'administrateur général : tapez le mot de passe de versement." }); return; }
       const rayon = RAYONS[c.rayon] ? c.rayon : "", issue = ISSUES.includes(c.issue) ? c.issue : "";
       const lignes = (Array.isArray(c.alertes) ? c.alertes : []).slice(0, 40)
         .map((a) => ({ t: propre(a && a.theme, 200), n: NATURES.includes(a && a.nature) ? a.nature : "contredit", p: propre(a && a.propos, 500), a: propre(a && a.alerte, 700) }))
