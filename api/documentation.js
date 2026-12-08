@@ -8,6 +8,9 @@
 //   { action: "passages", mdp, id, debut, passages: [{ page, texte }] } → ajoute une tranche de passages
 //   { action: "clore", mdp, id }                                   → le document devient consultable
 //   { action: "retirer", mdp, id }                                 → retire le document et ses passages
+// v0.33 (08/12/2026, arbitrage de JFD du 08/12, vocal) : comme les autres gestes réservés, le versement reconnaît l'ADMINISTRATEUR
+// GÉNÉRAL par sa CONNEXION CARNET (profil « Admin général ») ; le mot de passe de versement reste accepté EN SECOURS.
+// Un mot de passe joint doit être le bon : on ne retombe pas en silence sur les droits ordinaires.
 // Un document n'est consultable qu'une fois clos : un versement interrompu ne laisse rien de bancal dans les analyses.
 // Seul le texte est gardé. La page découpe les documents en passages sur le poste ; aucun fichier ne transite.
 
@@ -27,7 +30,7 @@ module.exports = async function handler(req, res) {
   const qui = await verifierPersonne(req, "commente");
   if (!qui.ok) { if (qui.expire) res.setHeader("X-Acces", "carnet"); res.status(qui.code).json({ erreur: qui.message }); return; }
   const sql = base();
-  const etatVide = { base: !!sql, versement: String(process.env.COMMENTE_MDP_DOC || "").length >= 8, rayons: RAYONS, documents: [] };
+  const etatVide = { base: !!sql, versement: !!qui.admin || String(process.env.COMMENTE_MDP_DOC || "").length >= 8, admin: !!qui.admin, rayons: RAYONS, documents: [] };
 
   if (req.method === "GET") {
     if (!sql) { res.status(200).json(etatVide); return; }
@@ -45,8 +48,12 @@ module.exports = async function handler(req, res) {
   if (typeof c === "string") { try { c = JSON.parse(c); } catch (e) { c = null; } }
   if (!c || typeof c !== "object") { res.status(400).json({ erreur: "Demande illisible." }); return; }
   if (!sql) { res.status(503).json({ erreur: "Base de documentation non branchée : la variable DATABASE_URL manque sur Vercel." }); return; }
-  if (!etatVide.versement) { res.status(503).json({ erreur: "Versement fermé : la variable COMMENTE_MDP_DOC manque sur Vercel (huit caractères au moins)." }); return; }
-  if (!bonMotDePasse(c.mdp)) { await attendre(500); res.status(403).json({ erreur: "Mot de passe de versement refusé." }); return; }
+  const avecMdp = c.mdp != null && c.mdp !== "";
+  if (avecMdp && !bonMotDePasse(c.mdp)) { await attendre(500); res.status(403).json({ erreur: "Mot de passe de versement refusé." }); return; }
+  if (!qui.admin && !avecMdp) {
+    if (!etatVide.versement) { res.status(503).json({ erreur: "Versement fermé : la variable COMMENTE_MDP_DOC manque sur Vercel (huit caractères au moins)." }); return; }
+    await attendre(500); res.status(403).json({ erreur: "Le versement de la documentation est réservé à l'administrateur général." }); return;
+  }
 
   try {
     if (c.action === "verifier") { await preparer(sql); res.status(200).json({ ok: true }); return; }
