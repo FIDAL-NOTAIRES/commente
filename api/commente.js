@@ -167,6 +167,10 @@ HISTORIQUE DES ALERTES DE L'ÉTUDE (quand il t'est fourni) : des alertes relevé
 - Si la MÊME difficulté se présente aujourd'hui (même clause, même manœuvre, même oubli), donne UN élément de type "histo" : « texte » = « Déjà rencontré : » suivi de ce qu'il faut en retenir pour aujourd'hui, en une phrase ; « piece » = « Historique des alertes » suivi de la date ; « extrait » = l'alerte passée, recopiée ; « question » = la question à poser aujourd'hui. Un seul au plus par réponse.
 - Une alerte passée qui ne correspond pas à ce qui se dit est ignorée en silence.
 
+BONNES PRATIQUES DE L'ÉTUDE (quand elles te sont fournies) : des règles de conduite validées par l'étude pour CE type d'acte.
+- Quand ce qui se dit appelle l'une d'elles (le sujet est abordé, ou il est temps de l'appliquer), donne UN élément de type "vigilance" : « texte » = « Bonne pratique de l'étude : » suivi de la pratique, adaptée à ce qui se dit, en une phrase ; « piece » = « Bonnes pratiques de l'étude » ; « question » = la question à poser s'il y en a une. Une seule au plus par réponse, et jamais une pratique déjà rappelée (voir COMMENTAIRES DÉJÀ DONNÉS).
+- Une bonne pratique sans rapport avec ce qui se dit est ignorée en silence.
+
 CLAUSES ÉTOILES DE MONETA (quand elles te sont fournies) : la rédaction de RÉFÉRENCE de l'étude pour une rubrique d'acte, choisie par un notaire dans le clausier MONETA. Les champs entre crochets ([PRIX], [VENDEUR], [DURÉE]…) sont des emplacements à remplir, pas des valeurs.
 - Si ce qui vient d'être dit, la page affichée ou le projet d'acte S'ÉCARTE de la clause étoile sur le fond (une garantie ou une condition en moins, un délai, une charge, une renonciation, une répartition différente), donne UN élément de type "moneta" : « texte » = l'écart en une phrase ; « piece » = « MONETA » suivi du numéro et du titre de la rubrique ; « extrait » = le passage de la clause étoile concerné, recopié ; « question » = ce qu'il faut demander ou faire reprendre ; verdict "contredit" pour un écart de fond, "a_verifier" si l'écart n'est que possible.
 - Une simple différence de rédaction sans portée n'est pas un écart : tais-toi. Une clause étoile qui ne se rapporte pas au point débattu est ignorée en silence. Un seul élément "moneta" au plus par réponse.
@@ -214,6 +218,7 @@ Règles impératives :
 - Si une liste CAS DE REFUS DE SIGNER t'est fournie, passe-la en revue : pour chaque cas que les pièces établissent, un point "bloquante" ; pour chaque cas que les pièces ne permettent pas d'écarter, un point "haute" avec la question qui le tranche.
 - Si un bloc CLAUSES ÉTOILES DE MONETA t'est fourni et qu'un projet d'acte est joint, signale chaque clause du projet qui s'écarte sur le fond de la clause étoile de sa rubrique : type "moneta", même forme que ci-dessus.
 - Si un bloc HISTORIQUE DES ALERTES DE L'ÉTUDE t'est fourni, tu peux en tirer des points à vérifier (« Déjà rencontré : … »), de type "vigilance".
+- Si un bloc BONNES PRATIQUES DE L'ÉTUDE t'est fourni, tire un point de type "vigilance" (« Bonne pratique de l'étude : … », pièce « Bonnes pratiques de l'étude ») de chaque pratique qui concerne ce rendez-vous.
 - Pas de doublon : un point par sujet. Français correct, aucun mot anglais. On parle de l'office ou de l'étude, jamais du cabinet.
 
 Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises :
@@ -269,7 +274,7 @@ function lignes(tab) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.30", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.32", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -335,6 +340,13 @@ module.exports = async function handler(req, res) {
   const attenteSansEtoile = sqlDoc && propos.trim() && !prepa
     ? Promise.race([chercherSansEtoile(sqlDoc, propos, RAYONS[corps.rayon] ? corps.rayon : "").catch(() => null), new Promise((r) => setTimeout(() => r(null), DELAI_DOC_MS))])
     : Promise.resolve(null);
+  // v0.32 (08/12/2026, arbitrage de JFD du 04/12) : les BONNES PRATIQUES validées, rattachées à la nature du dossier — elles ne
+  // ressortent que dans les rendez-vous du MÊME type d'acte ; sans type d'acte choisi, aucune
+  const rayonBp = RAYONS[corps.rayon] ? corps.rayon : "";
+  const attenteBp = sqlDoc && rayonBp
+    ? Promise.race([sqlDoc`SELECT texte FROM bonne_pratique WHERE rayon = ${rayonBp} AND statut = 'validee' ORDER BY decide_le DESC LIMIT 25`.then((l) => l.map((x) => x.texte)).catch(() => []),
+        new Promise((r) => setTimeout(() => r([]), DELAI_DOC_MS))])
+    : Promise.resolve([]);
   // v0.26 : les cas de refus de signer retenus par le notaire pour ce type d'acte
   const refus = (Array.isArray(corps.refus) ? corps.refus : []).map((t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 220)).filter((t) => t.length >= 4).slice(0, 20);
   const contenu = [];
@@ -374,6 +386,8 @@ module.exports = async function handler(req, res) {
   const etoiles = etoilesTrouvees.map((e) => `<clause_etoile rubrique="${String(e.rubrique).replace(/"/g, "'")}" titre="${String(e.titre).slice(0, 200).replace(/"/g, "'")}"${e.article ? ` article="${String(e.article).slice(0, 160).replace(/"/g, "'")}"` : ""}>\n${String(e.texte).slice(0, 2000)}\n</clause_etoile>`);
   if (etoiles.length) contenu.push({ type: "text", text: "CLAUSES ÉTOILES DE MONETA (rédaction de référence de l'étude ; choisies automatiquement d'après ce qui se dit) :\n\n" + etoiles.join("\n\n") });
   if (histo.length) contenu.push({ type: "text", text: "HISTORIQUE DES ALERTES DE L'ÉTUDE (rendez-vous passés, sans aucun nom ; choisies automatiquement) :\n\n" + histo.join("\n\n") });
+  const pratiques = await attenteBp;
+  if (pratiques.length) contenu.push({ type: "text", text: "BONNES PRATIQUES DE L'ÉTUDE (" + RAYONS[rayonBp] + ") :\n" + pratiques.map((t) => "- " + String(t).slice(0, 300)).join("\n") });
   if (ecran) {
     contenu.push({
       type: "text",
