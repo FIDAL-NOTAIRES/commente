@@ -13,6 +13,8 @@
 // POST { action: "verser", mdp, rayon, issue, alertes: [{ theme, nature, propos, alerte }] } — réservé à l'administrateur général (v0.30).
 // POST { action: "liste" }                 → les cinquante dernières (pour relecture)
 // POST { action: "retirer", id, mdp }      → retire une alerte ; réservé à l'administrateur général (mot de passe de versement)
+// v0.32 (08/12/2026, arbitrage de JFD du 04/12) : l'administrateur général est reconnu par sa connexion CARNET ; le mot de passe
+// de versement reste accepté en secours.
 
 const crypto = require("crypto");
 const { verifierPersonne } = require("./_acces.js");
@@ -51,7 +53,7 @@ module.exports = async function handler(req, res) {
   if (!sql) { res.status(503).json({ erreur: "Base non branchée : la variable DATABASE_URL manque sur Vercel." }); return; }
   try {
     if (c.action === "verser") {
-      if (!bonMotDePasse(c.mdp)) { await new Promise((r) => setTimeout(r, 500)); res.status(403).json({ erreur: c.mdp ? "Mot de passe de versement refusé." : "Le versement des alertes est réservé à l'administrateur général : tapez le mot de passe de versement." }); return; }
+      if (!qui.admin && !bonMotDePasse(c.mdp)) { await new Promise((r) => setTimeout(r, 500)); res.status(403).json({ erreur: c.mdp ? "Mot de passe de versement refusé." : "Le versement des alertes est réservé à l'administrateur général." }); return; }
       const rayon = RAYONS[c.rayon] ? c.rayon : "", issue = ISSUES.includes(c.issue) ? c.issue : "";
       const lignes = (Array.isArray(c.alertes) ? c.alertes : []).slice(0, 40)
         .map((a) => ({ t: propre(a && a.theme, 200), n: NATURES.includes(a && a.nature) ? a.nature : "contredit", p: propre(a && a.propos, 500), a: propre(a && a.alerte, 700) }))
@@ -73,7 +75,7 @@ module.exports = async function handler(req, res) {
       res.status(200).json({ alertes: l }); return;
     }
     if (c.action === "retirer") {
-      if (!bonMotDePasse(c.mdp)) { await new Promise((r) => setTimeout(r, 500)); res.status(403).json({ erreur: "Mot de passe de versement refusé." }); return; }
+      if (!qui.admin && !bonMotDePasse(c.mdp)) { await new Promise((r) => setTimeout(r, 500)); res.status(403).json({ erreur: "Mot de passe de versement refusé." }); return; }
       const id = Math.floor(Number(c.id) || 0);
       if (!id) { res.status(400).json({ erreur: "Alerte non désignée." }); return; }
       await sql`DELETE FROM alerte_passee WHERE id = ${id}`;
