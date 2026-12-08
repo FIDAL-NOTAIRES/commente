@@ -32,10 +32,11 @@ async function interrogerCarnet(jeton) {
   const d = await r.json().catch(() => null);
   if (!r.ok) return { refuse: true };
   if (!d || typeof d !== "object") return { muet: true };
-  return { le: Date.now(), acces: d.acces && typeof d.acces === "object" ? d.acces : {}, provisoire: !!d.provisoire, personne: d.personne || null };
+  // v0.32 (08/12/2026) : CARNET dit aussi si la personne est l'ADMINISTRATEUR GÉNÉRAL (profil « Admin général » allumé)
+  return { le: Date.now(), acces: d.acces && typeof d.acces === "object" ? d.acces : {}, provisoire: !!d.provisoire, personne: d.personne || null, admin: d.admin_general === true };
 }
 
-// Rend { ok: true, niveau, personne } ou { ok: false, code, message, expire }.
+// Rend { ok: true, niveau, personne, admin } ou { ok: false, code, message, expire }.
 // niveauMin : 1 = l'outil est ouvert à la personne ; 2 = elle a en plus la « version payante ».
 async function verifierPersonne(req, outil, niveauMin = 1) {
   const jeton = String((req.headers && req.headers["x-carnet-jeton"]) || "");
@@ -59,7 +60,7 @@ async function verifierPersonne(req, outil, niveauMin = 1) {
   const niveau = Number(v.acces[outil]) || 0;
   if (niveau < 1) return refus(403, "Votre compte n'a pas accès à cet outil : demandez l'ouverture à l'administrateur.");
   if (niveau < niveauMin) return refus(403, "Cette fonction demande la version payante : elle n'est pas ouverte pour votre compte.");
-  return { ok: true, niveau, personne: v.personne };
+  return { ok: true, niveau, personne: v.personne, admin: !!v.admin };
 }
 
 // pour les essais hors ligne
