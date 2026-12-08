@@ -18,13 +18,17 @@
 // POST { action: "ouvrir" }                          → { seance }   code de huit caractères, à ouvrir sur la tablette
 // POST { action: "pousser", seance, nature, texte }  → { ok, id }
 // POST { action: "pousser", seance, nature: "repondue", ref } → { ok, id }
+// v0.32 (08/12/2026, arbitrage de JFD du 04/12, vocal ; précisé le 08/12 : « pendant le rendez-vous, bien sûr ») : sous chaque
+// question, la RÉPONSE DU CLIENT résumée en quelques mots, avec un point rouge quand elle pose problème pour le dossier.
+// POST { action: "pousser", seance, nature: "reponse", ref, issue: "leve"|"maintenu"|"incertain", texte } → { ok, id }
+//   (texte rangé sous la forme « ref|issue|résumé » ; la tablette le place sous la question désignée, la plus récente l'emporte)
 // POST { action: "clore", seance }                   → { ok }       tout ce que portait le relais est effacé
 
 const crypto = require("crypto");
 const { verifierPersonne } = require("./_acces.js");
 const { base, tableAbsente } = require("./_base.js");
 
-const CODE = /^[a-z0-9]{8}$/, NATURES = ["alerte", "obstacle", "leve", "question", "repondue"];
+const CODE = /^[a-z0-9]{8}$/, NATURES = ["alerte", "obstacle", "leve", "question", "repondue", "reponse"], ISSUES = ["leve", "maintenu", "incertain"];
 const NOM = /\b(M\.|MM\.|Mme|Mmes|Mlle|Monsieur|Madame|Mademoiselle|Maître|Maitre|Me|Docteur|Dr)\s+(?:(?:de|du|des|d'|le|la)\s*)?[A-ZÀ-Ý][\p{L}'-]+(?:\s+[A-ZÀ-Ý][\p{L}'-]+)?/gu;
 async function preparer(sql) {
   await sql`CREATE TABLE IF NOT EXISTS relais_alerte (
@@ -73,10 +77,13 @@ module.exports = async function handler(req, res) {
     }
     if (c.action === "pousser") {
       const nature = NATURES.includes(c.nature) ? c.nature : "alerte";
-      const ref = nature === "repondue" ? Math.floor(Number(c.ref) || 0) : 0;
-      if (nature === "repondue" && ref < 1) { res.status(400).json({ erreur: "Question non désignée." }); return; }
-      const texte = nature === "repondue" ? String(ref) : String(c.texte || "").replace(/\u0000/g, "").replace(/\s+/g, " ").trim().replace(NOM, "[nom]").slice(0, 240);
-      if (nature !== "repondue" && texte.length < 4) { res.status(400).json({ erreur: "Alerte vide." }); return; }
+      const ref = nature === "repondue" || nature === "reponse" ? Math.floor(Number(c.ref) || 0) : 0;
+      if ((nature === "repondue" || nature === "reponse") && ref < 1) { res.status(400).json({ erreur: "Question non désignée." }); return; }
+      const court = String(c.texte || "").replace(/\u0000/g, "").replace(/\s+/g, " ").trim().replace(NOM, "[nom]").slice(0, 240);
+      const texte = nature === "repondue" ? String(ref)
+        : nature === "reponse" ? ref + "|" + (ISSUES.includes(c.issue) ? c.issue : "incertain") + "|" + court.slice(0, 200).replace(/\|/g, "/")
+        : court;
+      if (nature !== "repondue" && court.length < 4) { res.status(400).json({ erreur: nature === "reponse" ? "Réponse vide." : "Alerte vide." }); return; }
       const o = await sql`SELECT 1 FROM relais_alerte WHERE seance = ${seance} AND nature = 'ouverture' LIMIT 1`;
       if (!o.length) { res.status(410).json({ erreur: "Ce relais est terminé." }); return; }
       const n = await sql`INSERT INTO relais_alerte (seance, nature, texte) VALUES (${seance}, ${nature}, ${texte}) RETURNING id`;
