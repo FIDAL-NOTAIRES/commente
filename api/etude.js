@@ -20,6 +20,11 @@
 //      bon (« Refus définitif » : COMMENTE ne la repropose plus). La décision prise, l'origine est EFFACÉE. Une bonne pratique est
 //      RATTACHÉE À LA NATURE DU DOSSIER du rendez-vous d'où elle est née (type d'acte) et ne ressort que dans les rendez-vous de ce
 //      type. La liste complète n'est lue que par l'administrateur général.
+//    - v0.33 (08/12/2026, arbitrages de JFD du 08/12, vocal) : PLUS DE PLAFOND au nombre de bonnes pratiques tirées d'un rendez-vous
+//      (trois au plus jusqu'ici) ; et PLUS RIEN N'EST ÉCARTÉ EN SILENCE parce qu'il ressemble à une pratique déjà validée ou en
+//      attente : la proposition est montrée à l'administrateur général avec la mention « proche de » et la pratique existante à
+//      côté, et c'est lui qui tranche. Seules restent écartées d'office les redites d'une pratique REFUSÉE POUR DE BON (décision
+//      déjà prise : « Refus définitif ») et les redites à l'intérieur d'un même tirage.
 //    - ADMINISTRATEUR GÉNÉRAL reconnu par sa connexion CARNET (profil « Admin général » ; CARNET le dit depuis le 08/12) ; le mot
 //      de passe de versement reste accepté EN SECOURS.
 //
@@ -82,6 +87,8 @@ async function preparer(sql) {
     id BIGSERIAL PRIMARY KEY, rayon TEXT NOT NULL, texte TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'attente',
     origine_personne TEXT, origine_dossier TEXT, propose_le TIMESTAMPTZ NOT NULL DEFAULT NOW(), decide_le TIMESTAMPTZ, decide_par TEXT)`;
   await sql`CREATE INDEX IF NOT EXISTS bonne_pratique_rayon ON bonne_pratique (rayon, statut)`;
+  await sql`ALTER TABLE bonne_pratique ADD COLUMN IF NOT EXISTS proche_texte TEXT`;   // v0.33 : la pratique existante voisine
+  await sql`ALTER TABLE bonne_pratique ADD COLUMN IF NOT EXISTS proche_statut TEXT`;
   pret = true;
 }
 // v0.32 : les points gardés s'effacent d'eux-mêmes au bout de dix-huit mois
@@ -94,36 +101,45 @@ async function purger(sql) {
 const MODELE = process.env.COMMENTE_MODELE || "claude-haiku-5-5";
 const NOM = /\b(M\.|MM\.|Mme|Mmes|Mlle|Monsieur|Madame|Mademoiselle|Maître|Maitre|Me|Docteur|Dr)\s+(?:(?:de|du|des|d'|le|la)\s*)?[A-ZÀ-Ý][\p{L}'-]+(?:\s+[A-ZÀ-Ý][\p{L}'-]+)?/gu;
 const motsDe = (t) => new Set(String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((m) => m.length > 3));
-// deux formulations d'une même pratique : au moins 70 % de mots utiles en commun (indice de Jaccard), en plus du tri fait par le modèle
-function memePratique(a, b) {
-  const A = motsDe(a), B = motsDe(b); if (!A.size || !B.size) return false;
+// ressemblance de deux formulations : part des mots utiles en commun (indice de Jaccard)
+function ressemblance(a, b) {
+  const A = motsDe(a), B = motsDe(b); if (!A.size || !B.size) return 0;
   let c = 0; A.forEach((m) => { if (B.has(m)) c++; });
-  return c / (A.size + B.size - c) >= 0.7;
+  return c / (A.size + B.size - c);
 }
+// même pratique (redite d'un refus définitif, ou deux fois la même dans un tirage) : 70 % de mots communs
+const memePratique = (a, b) => ressemblance(a, b) >= 0.7;
+// v0.33 : « proche de » — la pratique connue (validée ou en attente) la plus ressemblante, signalée dès 45 % de mots communs,
+// ou celle que le modèle a lui-même désignée comme voisine
+const SEUIL_PROCHE = 0.45;
 const CONSIGNE_BP = `Tu aides un office notarial français à constituer ses BONNES PRATIQUES à partir des points relevés pendant un rendez-vous.
 Tu reçois : le type d'acte, les points du rendez-vous (difficultés relevées, questions posées, réponses obtenues), et la liste des
-bonnes pratiques DÉJÀ CONNUES de l'étude pour ce type d'acte (validées, en attente ou écartées).
-Tire au plus TROIS bonnes pratiques NOUVELLES, utiles pour les futurs rendez-vous du même type d'acte :
+bonnes pratiques DÉJÀ CONNUES de l'étude pour ce type d'acte, numérotées (validées, en attente ou écartées).
+Tire TOUTES les bonnes pratiques NOUVELLES que ce rendez-vous apprend, utiles pour les futurs rendez-vous du même type d'acte,
+sans limite de nombre :
 - chacune est une règle de conduite GÉNÉRALE, à l'impératif ou à l'infinitif, en une ou deux phrases (300 caractères au plus) ;
 - AUCUN élément propre au client ou au dossier : ni nom, ni adresse, ni montant, ni date, ni référence cadastrale, ni nom de société ;
-- n'en propose AUCUNE qui reprend, même en d'autres mots, une pratique déjà connue ;
+- ne recopie pas une pratique déjà connue ; mais si une pratique nouvelle est VOISINE d'une pratique connue (même sujet, apport
+  différent ou plus précis), propose-la quand même et donne dans "proche" le numéro de la pratique connue voisine ;
 - rien d'évident ou de banal (« lire l'acte », « vérifier l'identité ») ; seulement ce que ce rendez-vous apprend vraiment.
 Si le rendez-vous n'apprend rien de nouveau, rends une liste vide.
-Réponds UNIQUEMENT par un objet JSON : {"pratiques":[{"texte":"…"}]}`;
+Réponds UNIQUEMENT par un objet JSON : {"pratiques":[{"texte":"…","proche":null}]}`;
 async function tirerPratiques(rayon, points, connues) {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY absente");
   const lignes = points.slice(0, 80).map((q) => "- " + [q.texte, q.question ? "Question : " + q.question : "", q.reponse ? "Réponse : " + q.reponse : "",
     q.etat === "bloquant" ? "(obstacle à la signature)" : q.issue === "maintenu" ? "(réponse qui ne règle pas le point)" : ""].filter(Boolean).join(" ").replace(NOM, "[nom]").slice(0, 700));
   const texte = "TYPE D'ACTE : " + (RAYONS[rayon] || rayon) + "\n\nPOINTS DU RENDEZ-VOUS :\n" + lignes.join("\n")
-    + "\n\nBONNES PRATIQUES DÉJÀ CONNUES (ne pas reproposer) :\n" + (connues.length ? connues.map((t) => "- " + String(t).slice(0, 300)).join("\n") : "(aucune)");
+    + "\n\nBONNES PRATIQUES DÉJÀ CONNUES :\n" + (connues.length ? connues.map((t, i) => (i + 1) + ". " + String(t).slice(0, 300)).join("\n") : "(aucune)");
   const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(25000),
     headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODELE, max_tokens: 900, system: CONSIGNE_BP, messages: [{ role: "user", content: texte }] }) });
+    body: JSON.stringify({ model: MODELE, max_tokens: 4000, system: CONSIGNE_BP, messages: [{ role: "user", content: texte }] }) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((d.error && d.error.message) || "modèle indisponible (" + r.status + ")");
   const brut = ((d.content || []).find((x) => x.type === "text") || {}).text || "";
   const m = brut.match(/\{[\s\S]*\}/); let j = {}; try { j = m ? JSON.parse(m[0]) : {}; } catch (e) { j = {}; }
-  return (Array.isArray(j.pratiques) ? j.pratiques : []).map((x) => propre(x && x.texte, 300).replace(NOM, "[nom]")).filter((t) => t.length >= 20).slice(0, 3);
+  // v0.33 : plus de plafond ; chaque pratique garde la voisine que le modèle a désignée (numéro dans la liste des connues)
+  return (Array.isArray(j.pratiques) ? j.pratiques : []).map((x) => ({ texte: propre(x && x.texte, 300).replace(NOM, "[nom]"), proche: Number(x && x.proche) || 0 }))
+    .filter((x) => x.texte.length >= 20);
 }
 
 // v0.32 : ASSISTANT lit le nombre de bonnes pratiques en attente (GET), avec la connexion CARNET de JFD — seule cette lecture est
@@ -240,21 +256,37 @@ module.exports = async function handler(req, res) {
       if (!rayon) { res.status(200).json({ ok: true, proposees: 0, motif: "type d'acte non choisi" }); return; }
       const contenu = typeof l[0].contenu === "string" ? JSON.parse(l[0].contenu) : l[0].contenu;
       await preparer(sql);
-      const connues = (await sql`SELECT texte FROM bonne_pratique WHERE rayon = ${rayon} AND statut IN ('attente', 'validee', 'refus_definitif') ORDER BY id DESC LIMIT 120`).map((x) => x.texte);
+      const lignesConnues = await sql`SELECT texte, statut FROM bonne_pratique WHERE rayon = ${rayon} AND statut IN ('attente', 'validee', 'refus_definitif') ORDER BY id DESC LIMIT 200`;
+      const connues = lignesConnues.map((x) => x.texte);
       let tirees;
       try { tirees = await tirerPratiques(rayon, (contenu && contenu.points) || [], connues); }
       catch (e) { console.log("bonnes pratiques : lecture impossible — " + e.message); res.status(200).json({ ok: false, proposees: 0, motif: String(e.message).slice(0, 160) }); return; }
-      const nouvelles = tirees.filter((t, i, T) => !connues.some((k) => memePratique(k, t)) && !T.slice(0, i).some((k) => memePratique(k, t)));
-      for (const t of nouvelles) await sql`INSERT INTO bonne_pratique (rayon, texte, origine_personne, origine_dossier) VALUES (${rayon}, ${t}, ${propre(l[0].personne, 80)}, ${propre(l[0].dossier, 120)})`;
-      console.log("bonnes pratiques : " + nouvelles.length + " proposée(s) à l'administrateur général, type d'acte " + rayon);
+      // v0.33 : seules partent d'office les redites d'un refus définitif (décision déjà prise) et les doublons du même tirage ;
+      // une pratique voisine d'une pratique validée ou en attente est PROPOSÉE avec la mention « proche de »
+      const refusees = lignesConnues.filter((x) => x.statut === "refus_definitif").map((x) => x.texte);
+      const ouvertes = lignesConnues.filter((x) => x.statut !== "refus_definitif");
+      const nouvelles = tirees.filter((x, i, T) => !refusees.some((k) => memePratique(k, x.texte)) && !T.slice(0, i).some((k) => memePratique(k.texte, x.texte)));
+      let proches = 0;
+      for (const x of nouvelles) {
+        let voisine = null, meilleur = 0;
+        for (const k of ouvertes) { const r = ressemblance(k.texte, x.texte); if (r > meilleur) { meilleur = r; voisine = k; } }
+        if (meilleur < SEUIL_PROCHE) voisine = null;
+        const designee = x.proche ? lignesConnues[x.proche - 1] : null;
+        if (!voisine && designee && designee.statut !== "refus_definitif") voisine = designee;
+        if (voisine) proches++;
+        await sql`INSERT INTO bonne_pratique (rayon, texte, origine_personne, origine_dossier, proche_texte, proche_statut)
+          VALUES (${rayon}, ${x.texte}, ${propre(l[0].personne, 80)}, ${propre(l[0].dossier, 120)}, ${voisine ? voisine.texte : null}, ${voisine ? voisine.statut : null})`;
+      }
+      console.log("bonnes pratiques : " + nouvelles.length + " proposée(s) à l'administrateur général (dont " + proches + " proche(s) d'une pratique existante), type d'acte " + rayon);
       res.status(200).json({ ok: true, proposees: nouvelles.length }); return;   // la page n'en montre rien au collaborateur
     }
     if (/^bp_/.test(String(c.action || ""))) {
       if (!admin) { res.status(403).json({ erreur: "Les bonnes pratiques sont réservées à l'administrateur général." }); return; }
       await preparer(sql);
       if (c.action === "bp_attente") {
-        const l = await sql`SELECT id, rayon, texte, origine_personne, origine_dossier, propose_le FROM bonne_pratique WHERE statut = 'attente' ORDER BY propose_le, id`;
-        res.status(200).json({ propositions: l.map((x) => ({ id: Number(x.id), rayon: x.rayon, acte: RAYONS[x.rayon] || x.rayon, texte: x.texte, personne: x.origine_personne || "", dossier: x.origine_dossier || "", le: new Date(x.propose_le).toISOString() })) }); return;
+        const l = await sql`SELECT id, rayon, texte, origine_personne, origine_dossier, propose_le, proche_texte, proche_statut FROM bonne_pratique WHERE statut = 'attente' ORDER BY propose_le, id`;
+        res.status(200).json({ propositions: l.map((x) => ({ id: Number(x.id), rayon: x.rayon, acte: RAYONS[x.rayon] || x.rayon, texte: x.texte, personne: x.origine_personne || "", dossier: x.origine_dossier || "", le: new Date(x.propose_le).toISOString(),
+          proche: x.proche_texte ? { texte: x.proche_texte, statut: x.proche_statut === "validee" ? "validée" : "en attente" } : null })) }); return;
       }
       if (c.action === "bp_decider") {
         const id = Math.floor(Number(c.id) || 0), dec = String(c.decision || "");
@@ -264,9 +296,9 @@ module.exports = async function handler(req, res) {
         if (dec === "refus") r = await sql`DELETE FROM bonne_pratique WHERE id = ${id} AND statut = 'attente' RETURNING id`;   // pourra revenir
         else if (dec === "valider") {
           if (texte.length < 20) { res.status(400).json({ erreur: "Texte trop court : 20 caractères au moins." }); return; }
-          r = await sql`UPDATE bonne_pratique SET statut = 'validee', texte = ${texte}, origine_personne = NULL, origine_dossier = NULL, decide_le = NOW(), decide_par = ${nom}
+          r = await sql`UPDATE bonne_pratique SET statut = 'validee', texte = ${texte}, origine_personne = NULL, origine_dossier = NULL, proche_texte = NULL, proche_statut = NULL, decide_le = NOW(), decide_par = ${nom}
             WHERE id = ${id} AND statut = 'attente' RETURNING id`;
-        } else r = await sql`UPDATE bonne_pratique SET statut = 'refus_definitif', texte = COALESCE(NULLIF(${texte.length >= 20 ? texte : ''}, ''), texte), origine_personne = NULL, origine_dossier = NULL, decide_le = NOW(), decide_par = ${nom}
+        } else r = await sql`UPDATE bonne_pratique SET statut = 'refus_definitif', texte = COALESCE(NULLIF(${texte.length >= 20 ? texte : ''}, ''), texte), origine_personne = NULL, origine_dossier = NULL, proche_texte = NULL, proche_statut = NULL, decide_le = NOW(), decide_par = ${nom}
             WHERE id = ${id} AND statut = 'attente' RETURNING id`;
         if (!r.length) { res.status(404).json({ erreur: "Proposition introuvable ou déjà tranchée." }); return; }
         console.log("bonnes pratiques : proposition " + id + " — " + dec);
