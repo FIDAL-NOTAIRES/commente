@@ -33,8 +33,9 @@
 // GET                                                  → { base, refus: { <type d'acte>: { texte, le } } }
 // POST { action: "refus_poser", rayon, texte, mdp }    → fixe la liste commune d'un type d'acte        (administrateur général)
 // POST { action: "refus_retirer", rayon, mdp }         → revient à la proposition de COMMENTE          (administrateur général)
-// POST { action: "points_garder", dossier, contenu }   → garde les points du rendez-vous ; un même nom de dossier, pour une
-//                                                        même personne, REMPLACE ce qui était gardé (le dernier état fait foi)
+// POST { action: "points_garder", dossier, contenu }   → garde les points du rendez-vous ; v0.34 (arbitrage de JFD du 10/12/2026) :
+//                                                        deux rendez-vous sous le même nom de dossier sont GARDÉS TOUS LES DEUX,
+//                                                        chacun daté (plus de remplacement)
 // POST { action: "points_liste" [, mdp] }              → ses propres rendez-vous ; avec le mot de passe : ceux de toute l'étude
 // POST { action: "points_lire", id [, mdp] }           → le contenu, pour la personne qui l'a gardé ou l'administrateur général
 // POST { action: "points_retirer", id [, mdp] }        → efface, mêmes personnes
@@ -214,11 +215,12 @@ module.exports = async function handler(req, res) {
       const acte = RAYONS[k.acte] ? k.acte : "", situation = propre(k.situation, 40);
       const contenu = { outil: "commente", nature: "points", version: 1, enregistre: new Date().toISOString(), acte, situation, points };
       await preparer(sql); await purger(sql);
-      const ancien = await sql`DELETE FROM point_garde WHERE personne_id = ${numero} AND lower(dossier) = lower(${dossier}) RETURNING id`;
+      // v0.34 : on ne remplace plus rien ; on compte seulement les rendez-vous déjà gardés sous ce nom, qui restent
+      const deja = await sql`SELECT COUNT(*)::int AS n FROM point_garde WHERE personne_id = ${numero} AND lower(dossier) = lower(${dossier})`;
       const r = await sql`INSERT INTO point_garde (personne_id, personne, dossier, acte, situation, n, contenu)
         VALUES (${numero}, ${nom}, ${dossier}, ${acte}, ${situation}, ${points.length}, ${JSON.stringify(contenu)}::jsonb) RETURNING id, garde_le`;
-      console.log("points gardés : " + points.length + " point(s), type d'acte " + (acte || "?") + (ancien.length ? ", remplace un état précédent" : ""));
-      res.status(200).json({ ok: true, id: Number(r[0].id), points: points.length, remplace: ancien.length > 0, le: new Date(r[0].garde_le).toISOString() }); return;
+      console.log("points gardés : " + points.length + " point(s), type d'acte " + (acte || "?") + (deja[0].n ? ", " + deja[0].n + " rendez-vous déjà gardé(s) sous ce nom, conservé(s)" : ""));
+      res.status(200).json({ ok: true, id: Number(r[0].id), points: points.length, remplace: false, deja: deja[0].n, le: new Date(r[0].garde_le).toISOString() }); return;
     }
     if (c.action === "points_liste") {
       let l = [];
