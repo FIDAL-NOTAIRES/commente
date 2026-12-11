@@ -18,7 +18,8 @@
 //
 // GET  : état du pont (clauses étoiles par type d'acte, variantes, dernière actualisation) — toute personne connectée.
 // GET avec le secret de la ronde (en-tête Authorization) : relève MONETA (appel de Vercel, sans personne).
-// POST { action: "actualiser", mdp } : relève MONETA — réservé à l'administrateur général (mot de passe de versement).
+// POST { action: "actualiser" [, mdp] } : relève MONETA — réservé à l'administrateur général, reconnu par sa connexion CARNET
+// (v0.35, arbitrage de JFD du 10/12/2026, comme la documentation), le mot de passe de versement restant accepté en secours.
 // Variables : DATABASE_URL, GOOGLE_COMPTE_SERVICE, COMMENTE_MDP_DOC, CRON_SECRET (v0.29, pour la ronde de nuit).
 
 const crypto = require("crypto");
@@ -192,7 +193,13 @@ module.exports = async function handler(req, res) {
   if (typeof c === "string") { try { c = JSON.parse(c); } catch (e) { c = null; } }
   if (!c || c.action !== "actualiser") { res.status(400).json({ erreur: "Action inconnue." }); return; }
   if (!sql) { res.status(503).json({ erreur: "Base non branchée : la variable DATABASE_URL manque sur Vercel." }); return; }
-  if (!bonMotDePasse(c.mdp)) { await new Promise((r) => setTimeout(r, 500)); res.status(403).json({ erreur: "Mot de passe de versement refusé." }); return; }
+  // v0.35 : un mot de passe joint doit être le bon (pas de repli silencieux) ; sans mot de passe, la connexion CARNET doit être
+  // celle de l'administrateur général
+  const avecMdp = c.mdp != null && c.mdp !== "";
+  if (avecMdp ? !bonMotDePasse(c.mdp) : !qui.admin) {
+    await new Promise((r) => setTimeout(r, 500));
+    res.status(403).json({ erreur: avecMdp ? "Mot de passe de versement refusé." : "L'actualisation est réservée à l'administrateur général." }); return;
+  }
   try { const r = await relever(sql, qui.personne ? String(qui.personne.initiales || "").slice(0, 20) || "main" : "main"); res.status(200).json({ ok: true, ...r }); }
   catch (e) { erreurRelevé(res, e); }
 };
