@@ -28,6 +28,18 @@
 //    - ADMINISTRATEUR GÉNÉRAL reconnu par sa connexion CARNET (profil « Admin général » ; CARNET le dit depuis le 08/12) ; le mot
 //      de passe de versement reste accepté EN SECOURS.
 //
+// 4. v0.38 (18/12/2026 ; arbitrages de JFD du 18/12, vocal puis PC) : COMPTES RENDUS GARDÉS. « On ne peut pas perdre ce genre de
+//    données. » Pendant le rendez-vous, la page dépose toutes les DIX MINUTES le compte rendu en cours (ce qui s'est dit, les points
+//    et les observations) ; si la page se coupe, on perd au plus dix minutes et le rendez-vous se reprend. À la fin, « Fin de
+//    discussion et consolidation » dépose la version définitive, rangée sous le nom du dossier. Relus par la personne qui a tenu le
+//    rendez-vous et par l'administrateur général. DURÉE : celle du dossier, puis son archivage (proposition validée « ok » le 18/12) :
+//    AUCUN EFFACEMENT AUTOMATIQUE ; seul l'administrateur général efface, en deux clics, quand le dossier est archivé.
+//
+// POST { action: "cr_deposer", seance, dossier, acte, texte, etat, consolider } → crée ou met à jour le compte rendu de la séance
+// POST { action: "cr_liste" }                         → ses comptes rendus ; l'administrateur général : ceux de toute l'étude
+// POST { action: "cr_lire", id }                      → texte et état, pour la personne qui l'a tenu ou l'administrateur général
+// POST { action: "cr_retirer", id }                   → efface (administrateur général seul)
+//
 // Même base que la documentation (DATABASE_URL) ; les tables sont créées par la fonction : aucune commande à taper.
 //
 // GET                                                  → { base, refus: { <type d'acte>: { texte, le } } }
@@ -90,6 +102,11 @@ async function preparer(sql) {
   await sql`CREATE INDEX IF NOT EXISTS bonne_pratique_rayon ON bonne_pratique (rayon, statut)`;
   await sql`ALTER TABLE bonne_pratique ADD COLUMN IF NOT EXISTS proche_texte TEXT`;   // v0.33 : la pratique existante voisine
   await sql`ALTER TABLE bonne_pratique ADD COLUMN IF NOT EXISTS proche_statut TEXT`;
+  await sql`CREATE TABLE IF NOT EXISTS compte_rendu (
+    id BIGSERIAL PRIMARY KEY, seance TEXT NOT NULL UNIQUE, personne_id INTEGER NOT NULL, personne TEXT NOT NULL DEFAULT '',
+    dossier TEXT NOT NULL DEFAULT '', acte TEXT NOT NULL DEFAULT '', debut TIMESTAMPTZ NOT NULL DEFAULT NOW(), maj TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    depots INTEGER NOT NULL DEFAULT 1, consolide BOOLEAN NOT NULL DEFAULT FALSE, consolide_le TIMESTAMPTZ, texte TEXT NOT NULL, etat JSONB)`;
+  await sql`CREATE INDEX IF NOT EXISTS compte_rendu_personne ON compte_rendu (personne_id, maj DESC)`;
   pret = true;
 }
 // v0.32 : les points gardés s'effacent d'eux-mêmes au bout de dix-huit mois
@@ -247,6 +264,57 @@ module.exports = async function handler(req, res) {
       const contenu = typeof l[0].contenu === "string" ? JSON.parse(l[0].contenu) : l[0].contenu;
       res.status(200).json({ id, dossier: l[0].dossier, le: new Date(l[0].garde_le).toISOString(), contenu }); return;
     }
+    // ---------- v0.38 : comptes rendus gardés (dépôt toutes les dix minutes, consolidation en fin de rendez-vous) ----------
+    if (c.action === "cr_deposer") {
+      const seance = String(c.seance || "");
+      if (!/^[A-Za-z0-9-]{16,64}$/.test(seance)) { res.status(400).json({ erreur: "Séance non désignée." }); return; }
+      const texte = String(c.texte == null ? "" : c.texte).replace(/\u0000/g, "").slice(0, 2000000);
+      if (texte.trim().length < 20) { res.status(400).json({ erreur: "Compte rendu vide." }); return; }
+      const dossier = propre(c.dossier, 120), acte = RAYONS[c.acte] ? c.acte : "", consolider = c.consolider === true;
+      if (consolider && dossier.length < 2) { res.status(400).json({ erreur: "Indiquez le dossier (référence ou nom) : c'est lui qui permettra de retrouver ce compte rendu." }); return; }
+      let etat = null; try { const e = JSON.stringify(c.etat == null ? null : c.etat); if (e && e.length <= 2000000) etat = e; } catch (x) {}
+      await preparer(sql);
+      const avant = await sql`SELECT id, personne_id, consolide FROM compte_rendu WHERE seance = ${seance}`;
+      if (avant.length && Number(avant[0].personne_id) !== numero) { res.status(403).json({ erreur: "Cette séance appartient à une autre personne." }); return; }
+      let r;
+      if (!avant.length) {
+        r = await sql`INSERT INTO compte_rendu (seance, personne_id, personne, dossier, acte, texte, etat, consolide, consolide_le)
+          VALUES (${seance}, ${numero}, ${nom}, ${dossier}, ${acte}, ${texte}, ${etat}::jsonb, ${consolider}, ${consolider ? new Date().toISOString() : null}) RETURNING id, maj, depots`;
+      } else {
+        r = await sql`UPDATE compte_rendu SET texte = ${texte}, etat = ${etat}::jsonb, maj = NOW(), depots = depots + 1,
+          dossier = CASE WHEN ${dossier} <> '' THEN ${dossier} ELSE dossier END, acte = CASE WHEN ${acte} <> '' THEN ${acte} ELSE acte END,
+          consolide = consolide OR ${consolider}, consolide_le = CASE WHEN ${consolider} THEN NOW() ELSE consolide_le END
+          WHERE seance = ${seance} RETURNING id, maj, depots`;
+      }
+      console.log("compte rendu : " + (consolider ? "consolidé" : "dépôt n° " + r[0].depots) + ", " + texte.length + " caractères");
+      res.status(200).json({ ok: true, id: Number(r[0].id), depots: r[0].depots, consolide: consolider, le: new Date(r[0].maj).toISOString() }); return;
+    }
+    if (c.action === "cr_liste") {
+      let l = [];
+      try { l = await sql`SELECT id, seance, personne_id, personne, dossier, acte, debut, maj, depots, consolide, length(texte) AS taille FROM compte_rendu
+        WHERE (${admin}::boolean OR personne_id = ${numero}) ORDER BY maj DESC, id DESC LIMIT 300`; }
+      catch (e) { if (!tableAbsente(e)) throw e; }
+      res.status(200).json({ tous: admin, comptes: l.map((x) => ({ id: Number(x.id), seance: x.seance, mien: Number(x.personne_id) === numero, personne: x.personne, dossier: x.dossier,
+        acte: x.acte, debut: new Date(x.debut).toISOString(), le: new Date(x.maj).toISOString(), depots: x.depots, consolide: !!x.consolide, taille: Number(x.taille) || 0 })) });
+      return;
+    }
+    if (c.action === "cr_lire" || c.action === "cr_retirer") {
+      const id = Math.floor(Number(c.id) || 0);
+      if (!id) { res.status(400).json({ erreur: "Compte rendu non désigné." }); return; }
+      let l = [];
+      try { l = await sql`SELECT id, seance, personne_id, dossier, acte, debut, maj, consolide, texte, etat FROM compte_rendu WHERE id = ${id}`; }
+      catch (e) { if (!tableAbsente(e)) throw e; }
+      if (!l.length || (!admin && Number(l[0].personne_id) !== numero)) { res.status(404).json({ erreur: "Ce compte rendu n'est pas à votre disposition : il n'est relu que par la personne qui a tenu le rendez-vous et par l'administrateur général." }); return; }
+      if (c.action === "cr_retirer") {
+        if (!admin) { res.status(403).json({ erreur: "Un compte rendu n'est effacé que par l'administrateur général, quand le dossier est archivé." }); return; }
+        await sql`DELETE FROM compte_rendu WHERE id = ${id}`;
+        console.log("compte rendu : un compte rendu effacé par l'administrateur général");
+        res.status(200).json({ ok: true }); return;
+      }
+      const x = l[0], etat = x.etat == null ? null : (typeof x.etat === "string" ? JSON.parse(x.etat) : x.etat);
+      res.status(200).json({ id, seance: x.seance, mien: Number(x.personne_id) === numero, dossier: x.dossier, acte: x.acte, debut: new Date(x.debut).toISOString(), le: new Date(x.maj).toISOString(), consolide: !!x.consolide, texte: x.texte, etat }); return;
+    }
+
     // ---------- v0.32 : bonnes pratiques ----------
     if (c.action === "bp_proposer") {
       const id = Math.floor(Number(c.id) || 0);
