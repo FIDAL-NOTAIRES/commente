@@ -131,7 +131,7 @@ async function tirerPratiques(rayon, points, connues) {
     q.etat === "bloquant" ? "(obstacle à la signature)" : q.issue === "maintenu" ? "(réponse qui ne règle pas le point)" : ""].filter(Boolean).join(" ").replace(NOM, "[nom]").slice(0, 700));
   const texte = "TYPE D'ACTE : " + (RAYONS[rayon] || rayon) + "\n\nPOINTS DU RENDEZ-VOUS :\n" + lignes.join("\n")
     + "\n\nBONNES PRATIQUES DÉJÀ CONNUES :\n" + (connues.length ? connues.map((t, i) => (i + 1) + ". " + String(t).slice(0, 300)).join("\n") : "(aucune)");
-  const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(25000),
+  const r = await fetchIA("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(25000),
     headers: { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: MODELE, max_tokens: 4000, system: CONSIGNE_BP, messages: [{ role: "user", content: texte }] }) });
   const d = await r.json().catch(() => ({}));
@@ -325,3 +325,22 @@ module.exports = async function handler(req, res) {
 };
 // pour les essais hors ligne
 module.exports._remettre = () => { pret = false; };
+
+
+/* PLAFOND MENSUEL DES APPELS PAYANTS (18/12/2026, JFD) — tenu par MORNING (/api/plafond) : 10 $ puis paliers de 5 $.
+   Palier atteint et non validé par Jean-François Dumetz : l'appel à l'IA n'est pas fait, une réponse « refusée » (429)
+   portant le motif est rendue à la place, et l'outil l'affiche comme toute erreur du service. Lecture gardée 60 s ;
+   si MORNING ne répond pas, l'appel se fait normalement (une panne du relevé ne bloque pas l'étude). */
+let _plafondLu = null;
+async function fetchIA(url, options) {
+  if (!_plafondLu || Date.now() - _plafondLu.le > 60000) {
+    let bloque = false;
+    try { const r = await fetch("https://connexion-omega.vercel.app/api/plafond", { signal: AbortSignal.timeout(5000) }); if (r.ok) bloque = !!(await r.json()).en_attente; } catch (e) { /* MORNING muet : on continue */ }
+    _plafondLu = { le: Date.now(), bloque };
+  }
+  if (_plafondLu.bloque) {
+    const message = "Plafond mensuel des appels payants atteint : en attente de validation par Jean-François Dumetz dans MORNING.";
+    return new Response(JSON.stringify({ type: "error", error: { type: "plafond", message } }), { status: 429, headers: { "Content-Type": "application/json" } });
+  }
+  return fetch(url, options);
+}
