@@ -77,7 +77,7 @@ function lignesRefus(t) {
 }
 
 // un point gardé ne porte que les champs que la page sait reprendre, chacun borné
-const LONGUEURS = { type: 20, verdict: 20, gravite: 20, texte: 600, question: 240, repere: 200, piece: 200, extrait: 600, article: 200, sur: 300, h: 20, etat: 20, reponse: 300, srcRep: 20, hRep: 20, hFerme: 20, issue: 20 };
+const LONGUEURS = { destinataire: 12, type: 20, verdict: 20, gravite: 20, texte: 600, question: 240, repere: 200, piece: 200, extrait: 600, article: 200, sur: 300, h: 20, etat: 20, reponse: 300, srcRep: 20, hRep: 20, hFerme: 20, issue: 20 };
 function pointPropre(q) {
   if (!q || typeof q !== "object") return null;
   const p = {};
