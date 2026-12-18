@@ -208,7 +208,8 @@ Pour chaque point :
 - « verdict » : "contredit" si deux pièces se contredisent entre elles, "a_verifier" si un point est incertain, incomplet ou absent des pièces, "question" si c'est une information à obtenir ;
 - « gravite » : "bloquante" quand les pièces montrent, en l'état, un obstacle à la signature (pièce ou mention imposée par la loi et absente, défaut de capacité ou de pouvoir, contradiction non résolue sur la chose, le prix ou les parties) ; "haute" pour ce qui peut faire échouer l'acte, engager la responsabilité du notaire ou coûter cher à son client ; "moyenne" ; "basse". Réserve "bloquante" et "haute" à ce qui le mérite ;
 - « texte » : le point, en une ou deux phrases courtes ;
-- « question » : la question à poser, mot pour mot, ou la pièce à réclamer (une phrase courte) ;
+- « question » : la question à poser, mot pour mot, ou la pièce à réclamer (une phrase courte), rédigée pour être envoyée telle quelle ;
+- « destinataire » : "confrere" quand la question ou la pièce doit être demandée au confrère ou à la partie adverse (elle partira dans un courriel avant le rendez-vous) ; "nous" quand c'est à l'étude de vérifier ou de chercher elle-même, ou au client du notaire ;
 - « repere » : l'article ou le titre de l'acte concerné, s'il y en a un ; « piece » : le nom exact de la pièce (avec « p. N » quand un repère « [page N] » la donne) ; « extrait » : un passage recopié mot pour mot, deux lignes au plus ; « article » : seulement si tu es certain du numéro et du contenu, sinon vide.
 
 Règles impératives :
@@ -222,8 +223,8 @@ Règles impératives :
 - Pas de doublon : un point par sujet. Français correct, aucun mot anglais. On parle de l'office ou de l'étude, jamais du cabinet.
 
 Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises :
-{"elements":[{"type":"projet","verdict":"a_verifier","gravite":"haute","texte":"…","question":"…","repere":"…","piece":"…","extrait":"…","article":""}]}
-Douze points au plus, les plus sensibles en premier.`;
+{"elements":[{"type":"projet","verdict":"a_verifier","gravite":"haute","texte":"…","question":"…","destinataire":"confrere","repere":"…","piece":"…","extrait":"…","article":""}]}
+Donne TOUTES les questions utiles (v0.39, arbitrage de JFD du 18/12 : le rendez-vous devient une séance de clôture), vingt-cinq points au plus, les plus sensibles en premier.`;
 
 // v0.14 : consignes propres à la situation du rendez-vous, jointes au contexte (hors du bloc des pièces gardé en mémoire).
 const SITUATIONS = {
@@ -295,7 +296,7 @@ function sursis(p) {
 
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.36", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.39", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -427,7 +428,7 @@ module.exports = async function handler(req, res) {
     const appel = (sansReflexion) => fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify(Object.assign({ model: MODELE, max_tokens: prepa ? 4500 : 2000, system: prepa ? CONSIGNES_PREPA : CONSIGNES, messages: [{ role: "user", content: contenu }] },
+      body: JSON.stringify(Object.assign({ model: MODELE, max_tokens: prepa ? 7000 : 2000, system: prepa ? CONSIGNES_PREPA : CONSIGNES, messages: [{ role: "user", content: contenu }] },
         sansReflexion ? { thinking: { type: "disabled" } } : {}))
     });
     if (prepa) reflexionCoupee = false;
@@ -476,6 +477,7 @@ module.exports = async function handler(req, res) {
         texte: String(c.texte).slice(0, 600),
         gravite: ["bloquante", "haute", "moyenne", "basse"].includes(c.gravite) ? c.gravite : "moyenne",
         question: String(c.question || "").slice(0, 240),
+        destinataire: c.destinataire === "confrere" ? "confrere" : "nous",   // v0.39
         repere: String(c.repere || "").slice(0, 160),
         piece: String(c.piece || "").slice(0, 240),
         extrait: String(c.extrait || "").slice(0, 500),
@@ -513,7 +515,7 @@ module.exports = async function handler(req, res) {
     redites = avant - elements.length;
     // au plus deux éléments par type, quatre tirés du dossier (projet, autres pièces, vigilance), six en tout
     const parType = {}; let duDossier = 0;
-    if (prepa) elements = elements.slice(0, 12);
+    if (prepa) elements = elements.slice(0, 25);   // v0.39 : toutes les questions (douze jusqu'ici)
     else elements = elements.filter((c) => (parType[c.type] = (parType[c.type] || 0) + 1) <= 2)
       .filter((c) => c.type === "loi" || c.type === "doc" || c.type === "histo" || c.type === "moneta" || ++duDossier <= 4).slice(0, 6);
   } catch (e) { elements = []; }
