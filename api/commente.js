@@ -272,9 +272,30 @@ function lignes(tab) {
   return (Array.isArray(tab) ? tab : []).map((p) => `[${String(p.h || "").slice(0, 8)}] ${String(p.t || "").slice(0, 2000)}`).join("\n");
 }
 
+/* v0.36 (18/12/2026) — PLAFOND MENSUEL DES APPELS PAYANTS, tenu par MORNING (/api/plafond, paliers de 10 $ puis 5 $).
+   Palier atteint : COMMENTE PRÉVIENT et laisse finir le rendez-vous, puis s'arrête 10 minutes après l'heure où le palier
+   a été atteint, sauf validation de JFD dans MORNING (tranché le 18/12/2026). Lecture gardée 60 s ; si MORNING ne répond
+   pas, COMMENTE continue (une panne du relevé ne doit pas couper un rendez-vous). */
+const PLAFOND_URL = "https://connexion-omega.vercel.app/api/plafond", SURSIS_MIN = 10;
+let plafondLu = null;
+async function plafond() {
+  if (plafondLu && Date.now() - plafondLu.le < 60000) return plafondLu.d;
+  let d = { autorise: true, en_attente: false, verifie: false };
+  try { const r = await fetch(PLAFOND_URL, { signal: AbortSignal.timeout(6000) }); if (r.ok) d = await r.json(); } catch (e) { /* MORNING muet : on continue */ }
+  plafondLu = { le: Date.now(), d };
+  return d;
+}
+function sursis(p) {
+  if (!p || !p.en_attente) return { etat: "libre" };
+  const depuis = Date.parse(p.en_attente_depuis || "") || Date.now();
+  const reste = Math.ceil((depuis + SURSIS_MIN * 60000 - Date.now()) / 60000);
+  return reste > 0 ? { etat: "sursis", minutes: reste, message: "Plafond mensuel des appels payants atteint : COMMENTE s'arrêtera dans " + reste + " minute" + (reste > 1 ? "s" : "") + ", sauf validation par Jean-François Dumetz dans MORNING." }
+    : { etat: "arret", message: "Plafond mensuel des appels payants atteint : COMMENTE est arrêté jusqu'à la validation de Jean-François Dumetz dans MORNING." };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method === "GET") {
-    res.status(200).json({ outil: "commente", version: "0.33", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
+    res.status(200).json({ outil: "commente", version: "0.36", garde: "CARNET", modele: MODELE, cle: !!process.env.ANTHROPIC_API_KEY, documentation: !!process.env.DATABASE_URL });
     return;
   }
   if (req.method !== "POST") { res.status(405).json({ erreur: "Méthode non admise." }); return; }
@@ -289,6 +310,8 @@ module.exports = async function handler(req, res) {
   const nouvelles = corps && Array.isArray(corps.nouvelles) ? corps.nouvelles : [];
   const prepa = !!corps && corps.mode === "preparation";   // v0.24 : avant le rendez-vous, rien n'a encore été dit
   if (!corps || (!prepa && !nouvelles.length && !(ecran && ecran.nouvelle))) { res.status(400).json({ erreur: "Aucune phrase ni page à commenter." }); return; }
+  const etatPlafond = sursis(await plafond());   // v0.36
+  if (etatPlafond.etat === "arret") { res.status(429).json({ erreur: etatPlafond.message, plafond: etatPlafond }); return; }
   // v0.24 : les points encore ouverts, que ce qui vient d'être dit peut fermer
   const ouverts = (Array.isArray(corps.ouverts) ? corps.ouverts : []).filter((o) => o && /^p\d{1,5}$/.test(String(o.id)) && o.texte).slice(-25)
     .map((o) => ({ id: String(o.id), texte: String(o.texte).slice(0, 220), question: String(o.question || "").slice(0, 160), sensible: o.g === "haute" || o.g === "bloquante" }));
@@ -535,6 +558,7 @@ module.exports = async function handler(req, res) {
     moneta: { jointes: etoiles.length, rubriques: etoilesTrouvees.map((e) => e.rubrique), retenus: elements.filter((c) => c.type === "moneta").length, reperes },
     reponse: { coupee, jetons: (d.usage && d.usage.output_tokens) || 0, reflexion: !reflexionCoupee || blocsReflexion > 0 },
     doc: { etat: temoin.etat, ms: temoin.ms, titres: [...new Set(trouves.map((d) => String(d.titre || "").slice(0, 120)))].slice(0, 6), retenus: elements.filter((c) => c.type === "doc").length },
+    plafond: etatPlafond,
     duree_ms: Date.now() - debut,
     modele: MODELE,
     cache: { lu: u.cache_read_input_tokens || 0, ecrit: u.cache_creation_input_tokens || 0 }
